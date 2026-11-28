@@ -4,7 +4,7 @@
       "model": "minecraft:block/brown_mushroom_block_inventory"
     },
     "down=false,east=false,north=false,south=false,up=false,west=true": {
-      "model": "minecraft:block/nether_mana_ore"
+      "model": "minecraft:block/brown_mushroom_block_inventory"
     },
     "down=false,east=false,north=false,south=false,up=true,west=false": {
       "model": "minecraft:block/brown_mushroom_block_inventory"
@@ -88,7 +88,7 @@
       "model": "minecraft:block/brown_mushroom_block_inventory"
     },
     "down=false,east=true,north=true,south=true,up=false,west=true": {
-      "model": "minecraft:block/brown_mushroom_block_inventory"
+      "model": "minecraft:block/nether_mana_ore"
     },
     "down=false,east=true,north=true,south=true,up=true,west=false": {
       "model": "minecraft:block/brown_mushroom_block_inventory"
