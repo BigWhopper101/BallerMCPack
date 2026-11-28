@@ -1,0 +1,308 @@
+{
+  "targets": {
+    "swap": {},
+    "held": {},
+    "stamp_new": {
+      "width": 1,
+      "height": 1
+    },
+    "frozen": {
+      "persistent": true
+    },
+    "stamp": {
+      "width": 1,
+      "height": 1,
+      "persistent": true
+    },
+    "lattice": {
+      "width": 160,
+      "height": 10
+    }
+  },
+  "passes": [
+    {
+      "vertex_shader": "minecraft:core/screenquad",
+      "fragment_shader": "event_test:post/shatter_stamp",
+      "inputs": [
+        {
+          "sampler_name": "Stamp",
+          "target": "stamp"
+        }
+      ],
+      "output": "stamp_new",
+      "uniforms": {
+        "ShatterClock": [
+          {
+            "name": "Clock",
+            "type": "vec4",
+            "value": [
+              94.0,
+              480.0,
+              72.0,
+              2.5
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "vertex_shader": "minecraft:core/screenquad",
+      "fragment_shader": "event_test:post/shatter_freeze",
+      "inputs": [
+        {
+          "sampler_name": "In",
+          "target": "minecraft:main"
+        },
+        {
+          "sampler_name": "Prev",
+          "target": "frozen"
+        },
+        {
+          "sampler_name": "Stamp",
+          "target": "stamp_new"
+        }
+      ],
+      "output": "held",
+      "uniforms": {}
+    },
+    {
+      "vertex_shader": "minecraft:core/screenquad",
+      "fragment_shader": "minecraft:post/blit",
+      "inputs": [
+        {
+          "sampler_name": "In",
+          "target": "held"
+        }
+      ],
+      "output": "frozen",
+      "uniforms": {
+        "BlitConfig": [
+          {
+            "name": "ColorModulate",
+            "type": "vec4",
+            "value": [
+              1.0,
+              1.0,
+              1.0,
+              1.0
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "vertex_shader": "minecraft:core/screenquad",
+      "fragment_shader": "minecraft:post/blit",
+      "inputs": [
+        {
+          "sampler_name": "In",
+          "target": "stamp_new"
+        }
+      ],
+      "output": "stamp",
+      "uniforms": {
+        "BlitConfig": [
+          {
+            "name": "ColorModulate",
+            "type": "vec4",
+            "value": [
+              1.0,
+              1.0,
+              1.0,
+              1.0
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "vertex_shader": "minecraft:core/screenquad",
+      "fragment_shader": "event_test:post/shatter_lattice",
+      "inputs": [
+        {
+          "sampler_name": "In",
+          "target": "minecraft:main"
+        }
+      ],
+      "output": "lattice",
+      "uniforms": {
+        "ShatterConfig": [
+          {
+            "name": "Clock",
+            "type": "vec4",
+            "value": [
+              94.0,
+              480.0,
+              72.0,
+              2.5
+            ]
+          },
+          {
+            "name": "Beats",
+            "type": "vec4",
+            "value": [
+              9.375,
+              18.75,
+              30.0,
+              5.0
+            ]
+          },
+          {
+            "name": "Impact",
+            "type": "vec4",
+            "value": [
+              0.5,
+              0.5,
+              14.0,
+              1.62
+            ]
+          },
+          {
+            "name": "Energy",
+            "type": "vec4",
+            "value": [
+              1.0,
+              0.36,
+              0.92,
+              1.0
+            ]
+          },
+          {
+            "name": "Look",
+            "type": "vec4",
+            "value": [
+              1.0,
+              1.0,
+              5.0,
+              1.0
+            ]
+          },
+          {
+            "name": "Motion",
+            "type": "vec4",
+            "value": [
+              0.034,
+              0.012,
+              0.07,
+              0.0006
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "vertex_shader": "minecraft:core/screenquad",
+      "fragment_shader": "event_test:post/shatter",
+      "inputs": [
+        {
+          "sampler_name": "In",
+          "target": "minecraft:main",
+          "bilinear": true
+        },
+        {
+          "sampler_name": "Frozen",
+          "target": "held",
+          "bilinear": true
+        },
+        {
+          "sampler_name": "Stamp",
+          "target": "stamp_new"
+        },
+        {
+          "sampler_name": "Lattice",
+          "target": "lattice"
+        }
+      ],
+      "output": "swap",
+      "uniforms": {
+        "ShatterConfig": [
+          {
+            "name": "Clock",
+            "type": "vec4",
+            "value": [
+              94.0,
+              480.0,
+              72.0,
+              2.5
+            ]
+          },
+          {
+            "name": "Beats",
+            "type": "vec4",
+            "value": [
+              9.375,
+              18.75,
+              30.0,
+              5.0
+            ]
+          },
+          {
+            "name": "Impact",
+            "type": "vec4",
+            "value": [
+              0.5,
+              0.5,
+              14.0,
+              1.62
+            ]
+          },
+          {
+            "name": "Energy",
+            "type": "vec4",
+            "value": [
+              1.0,
+              0.36,
+              0.92,
+              1.0
+            ]
+          },
+          {
+            "name": "Look",
+            "type": "vec4",
+            "value": [
+              1.0,
+              1.0,
+              5.0,
+              1.0
+            ]
+          },
+          {
+            "name": "Motion",
+            "type": "vec4",
+            "value": [
+              0.034,
+              0.012,
+              0.07,
+              0.0006
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "vertex_shader": "minecraft:core/screenquad",
+      "fragment_shader": "minecraft:post/blit",
+      "inputs": [
+        {
+          "sampler_name": "In",
+          "target": "swap"
+        }
+      ],
+      "output": "minecraft:main",
+      "uniforms": {
+        "BlitConfig": [
+          {
+            "name": "ColorModulate",
+            "type": "vec4",
+            "value": [
+              1.0,
+              1.0,
+              1.0,
+              1.0
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}
