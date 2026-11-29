@@ -1,47 +1,47 @@
 #version 330
 #extension GL_ARB_separate_shader_objects : require
 
-// Shatter, pass 3 of 3: the screen breaks like a pane of glass.
+// Shatter: the screen breaks like a pane of glass.
 // event_test:shatter_<nnn>  (one variant per tick of a 480-tick window)
 //
-// Built for the Incident's 2:08 drop. The music is 128 BPM, so a beat is
-// 9.375 ticks, and the drop itself lands on a beat:
+// Timed to 128 BPM (a beat is 9.375 ticks):
 //
-//   beat 1  t = 0       IMPACT. The frame freezes (time stops), a two-tone
-//                       impact frame flashes, and radial cracks race out from
-//                       the impact point with the crystal's energy glowing in
-//                       them. The whole pane jolts.
-//   beat 2  t = 9.375   The ring cracks race out, every shard slips a few
-//                       pixels and springs back (the pane is now loose), the
-//                       energy pulses. From here the cracks get hotter and the
-//                       pane bows toward the viewer.
-//   beat 3  t = 18.75   BREAK. The shards blow toward the camera, spinning and
-//                       tumbling, and catch the light as they go. Behind them is
-//                       the LIVE world, flooded white-magenta, with a shockwave
-//                       ring and light rays tearing out of the impact point.
-//   t = 18.75 .. ~70    The flood and the chromatic split settle to an exact
-//                       copy of the frame; the controller then removes the id.
+//   beat 1  t = 0       IMPACT. The frame freezes, a two-tone impact frame
+//                       flashes, radial cracks race out from the impact point
+//                       with energy glowing in them. The pane jolts.
+//   beat 2  t = 9.375   Ring cracks race out, every piece slips and springs
+//                       back, the energy pulses. Then the pane bows toward the
+//                       viewer and trembles.
+//   beat 3  t = 18.75   BREAK. Pieces are released outward from the impact over
+//                       a few ticks and fly as rigid 3D bodies: toward the
+//                       camera, outward, falling, tumbling. The frozen picture
+//                       peels off them, leaving clear glass that refracts the
+//                       live world. They leave by flying past the lens or
+//                       falling out of frame; nothing fades out in place.
+//   t = 72              An exact copy of the frame again (state "done").
 //
-// HOW THE GLASS IS FROZEN. The chain keeps a persistent copy of the frame
-// ("frozen") that shatter_freeze refreshes every frame until the impact and
-// then stops refreshing. shatter_stamp, a 1x1 persistent state machine, decides
-// that from the clock alone and also makes the effect safe to add late (it
-// freezes the first frame it sees) and impossible to replay if the controller
-// never removes it (state "done" sticks). See shatter_clock.glsl.
+// THE FREEZE. A persistent copy of the frame ("frozen") is refreshed by
+// shatter_freeze until the impact; shatter_stamp, a persistent 1x1 state
+// machine, makes the effect safe to add late and impossible to replay
+// (shatter_clock.glsl).
 //
-// HOW THE SHARDS MOVE. The pane is a Voronoi diagram whose seeds sit on a
-// jittered log-polar lattice around the impact point: N sectors (the radial
-// cracks) and rings that grow by a factor G each, so the chips are small at the
-// impact and the blades long at the edges, like a struck pane. Every shard is a
-// rigid piece with its own motion (scale toward the camera, outward spread,
-// spin, a tumble about an in-plane axis, gravity). To draw a pixel, each
-// shard that could have landed there is inverse-transformed and tested against
-// its ORIGINAL cell. The nearest-to-camera shard that contains the pixel wins.
-// Nothing is approximated by smearing: pieces keep their exact outline.
+// THE GLASS. A Voronoi diagram over a jittered log-polar lattice around the
+// impact point. Cells joined by a crack that never opens form one rigid piece.
+// shatter_lattice works out every piece's 3D pose (pivot + quaternion) for
+// this frame at three moments across the shutter.
+//
+// DRAWING A PIXEL. The pane sits at depth 1 in front of a pinhole camera. For
+// each piece that could be here, the pixel's view ray is intersected with the
+// piece's plane, the hit is expressed in the piece's own frame and tested
+// against the cell's ORIGINAL bisectors; the nearest hit along the ray wins.
+// That is real perspective: tilted shards foreshorten, pieces pass in front of
+// each other in depth. It is done for three shutter moments and averaged
+// (motion blur); crack lines, rims, glints and glass edges come from the
+// middle moment only.
 //
 // Stack order: post effects composite in the order they were added. The
-// Incident adds this right after the letterbox slide, so the static
-// `cine_hold` bars (added later by cinebars.py) sit on top and stay clean.
+// Incident adds this right after the letterbox slide, so cinebars' static
+// `cine_hold` bars (added later) sit on top and stay clean.
 
 #include <minecraft:globals.glsl>
 #include <event_test:shatter_clock.glsl>
@@ -50,7 +50,7 @@
 uniform sampler2D InSampler;       // the live frame (everything under this effect)
 uniform sampler2D FrozenSampler;   // the frame held at the impact
 uniform sampler2D StampSampler;    // this frame's state (1x1)
-uniform sampler2D LatticeSampler;  // the pieces' motion this frame (shatter_lattice)
+uniform sampler2D LatticeSampler;  // the pieces' poses this frame (shatter_lattice)
 
 layout(std140) uniform SamplerInfo {
     vec2 OutSize;
@@ -64,8 +64,8 @@ layout(std140) uniform ShatterConfig {
     // x = baked start tick within the window, y = window, z = end tick,
     // w = impact frame length (ticks)
     vec4 Clock;
-    // x = second crack (beat 2), y = break (beat 3), z = shard flight (ticks),
-    // w = flood decay (ticks)
+    // x = second crack (beat 2), y = break (beat 3), z = ticks for the frozen
+    // picture to peel off a released piece, w = flood decay (ticks)
     vec4 Beats;
     // xy = impact point (uv, y up), z = sectors (radial cracks), w = ring growth
     vec4 Impact;
@@ -74,14 +74,21 @@ layout(std140) uniform ShatterConfig {
     // x = impact frame strength, y = glint strength, z = chromatic split (px
     // at 1080p), w = light ray strength
     vec4 Look;
-    // x = speed toward the camera (1/tick), y = outward spread (1/tick),
-    // z = spin (rad/tick), w = gravity (screen heights/tick^2)
+    // x = speed toward the camera, y = outward speed (world units/tick),
+    // z = spin (rad/tick), w = gravity (world units/tick^2)
     vec4 Motion;
+    // x = release stagger (ticks per screen height from the impact),
+    // y = shutter (ticks), z = glass thickness (px at 1080p),
+    // w = refraction strength
+    vec4 Glass;
 };
 
 layout(location = 0) in vec2 texCoord;
 
 layout(location = 0) out vec4 fragColor;
+
+const int WIN_RINGS = 2;       // candidate window: rings -2..+2 once things move
+const int WIN_SECT = 1;        // sectors -1..+1
 
 float glowReach;
 
@@ -95,10 +102,9 @@ float luma(vec3 c) {
 
 // ---- per-pixel context, set in main() before the shard search ---------------
 vec2 gQ;            // pixel, aspect space, relative to the impact (pane jitter in)
+vec2 gCoff;         // impact point minus screen centre, aspect space
 vec2 gC;
 vec2 gAsp;
-float gT;
-float gTau;
 float gK;           // px at 1080p -> px here
 float gPxU;         // one pixel in screen-height units
 float gEnergy;
@@ -106,111 +112,210 @@ float gF1;          // radial crack front
 float gF2;          // ring crack front
 float gM1;          // radial front still moving
 float gM2;          // ring front still moving
-bool gBroken;
+float gEndGlass;    // last-ticks safety fade for any glass still on screen
 bool gStill;
+bool gBroken;      // the first piece has let go
 int gJ0;
 int gI0;
+int gJ1;            // second window: where the SLOWEST pieces would come from
+int gI1;
 
-// ---- the winning shard ------------------------------------------------------
-float wScale;
-vec2 wOrig;
-float wAlpha;
-float wCos;
-vec3 wNormal;
-int wJ;
-int wI;
-vec2 wS;
-
-// ---- the winner's edges -----------------------------------------------------
-vec2 wEdgeN;
-float wDistU;       // to its nearest real crack, screen-height units (unscaled)
-float wLine;        // revealed crack core
-float wGlow;        // revealed crack glow
-float wTip;         // crack tip spark
+// ---- the hit: the nearest piece along the ray ---------------------------------
+float hT;           // ray distance to the hit (1 = the pane at rest; 1e9 = none)
+vec2 hO;            // hit point in the pane's original coordinates
+vec3 hN;            // the piece's normal, facing the camera
+float hC;           // |cos| of the piece's turn away from the pane at rest
+float hImg;         // how much of the frozen picture is still on the piece
+float hA;           // the piece's coverage (near-plane and end fades)
+int hJ;
+int hSec;
+vec2 hS;
 
 int wrapSector(int i) {
     return int(mod(float(i), sectors));
 }
 
-vec4 lat(int ic, int j, int k) {
-    return texelFetch(LatticeSampler, ivec2(ic * LAT_SLOT + k, j), 0);
+vec4 lat(int ic, int row, int k) {
+    return texelFetch(LatticeSampler, ivec2(ic * LAT_SLOT + k, row), 0);
 }
 
 // The seed of cell (ring j, sector i), from the lattice. A ring that does not
 // exist is a seed infinitely far away: never a neighbour, never a border.
-// (Seeds are read from the texture rather than kept in a local table: a
-// dynamically indexed array spills to local memory, and an unrolled one made
-// a shader the driver took 0.6 s to compile.)
 vec2 seedLat(int j, int i) {
     if (j < 0 || j >= LAT_RINGS) return vec2(1.0e4);
     return unpackPair(lat(wrapSector(i), j, 0), SEED_RANGE);
 }
 
-// signed distance from p to the bisector of s and n (> 0 on s's side)
-float bis(vec2 s, vec2 n, vec2 p) {
-    vec2 e = n - s;
-    return dot(0.5 * (s + n) - p, e) / max(length(e), 1.0e-6);
+// sign of the bisector test only (no sqrt, no divide): > 0 on s's side
+float side(vec2 s, vec2 n, vec2 p) {
+    return dot(0.5 * (s + n) - p, n - s);
 }
 
-// Test one lattice cell: read where its piece has moved it (shatter_lattice),
-// map the pixel back into the cell's original frame and check the bisectors
-// with its eight neighbours.
-void testCell(int jc, int ic) {
+// The pose of cell (jc, ic) at shutter moment smp: where its seed point is in
+// 3D, its rotated axes, and the packed extras (texel 2).
+void pose(int jc, int ic, int smp, vec2 s, out vec3 Ps, out vec3 ux, out vec3 uy, out vec4 t2) {
+    int row = jc + LAT_RINGS * smp;
+    t2 = lat(ic, row, 2);
+    Ps = vec3((s + gCoff) / K_PROJ, 1.0)
+       + vec3(unpackS2(lat(ic, row, 1), D_RANGE), unpackS16(t2.rg, DZ_RANGE));
+    vec4 q = normalize(vec4(unpackS2(lat(ic, row, 3), 1.0), unpackS2(lat(ic, row, 4), 1.0)));
+    ux = vec3(1.0 - 2.0 * (q.y * q.y + q.z * q.z), 2.0 * (q.x * q.y + q.w * q.z),
+              2.0 * (q.x * q.z - q.w * q.y));
+    uy = vec3(2.0 * (q.x * q.y - q.w * q.z), 1.0 - 2.0 * (q.x * q.x + q.z * q.z),
+              2.0 * (q.y * q.z + q.w * q.x));
+}
+
+const bool USE_BOUND = true;   // (a test switches this off to prove the bound never culls a hit)
+
+// Test one cell: hit its piece's plane with the view ray, map the hit into the
+// cell's original frame, check the cell's bisectors.
+void testCell(int jc, int ic, bool bound) {
     if (jc < 0 || jc >= LAT_RINGS - 1) return;     // ring 9+ is never on screen
-    vec2 qo = gQ;
-    float scale = 1.0;
-    float inv = 1.0;
-    float ct = 1.0;
-    vec3 nrm = vec3(0.0, 0.0, 1.0);
     vec2 s = seedLat(jc, ic);
+    vec2 qo = gQ;
+    float th = 1.0;
+    vec3 nrm = vec3(0.0, 0.0, -1.0);
+    float cosv = 1.0;
+    float img = 1.0;
+    float alpha = 1.0;
     if (!gStill) {
-        vec4 t4 = lat(ic, jc, 4);
-        if (t4.a < 0.5) return;                   // flown past the camera / off the map
-        vec4 t3 = lat(ic, jc, 3);
-        ct = unpack16(t3.rg) * 2.0 - 1.0;
-        if (abs(ct) < 0.06) return;               // edge-on: a sliver of nothing
-        inv = unpack16(t3.ba);
-        scale = 1.0 / max(inv, 1.0e-4);
-        if (scale <= wScale) return;              // something nearer already won
-        vec2 moved = unpackPair(lat(ic, jc, 1), POS_RANGE);
-        vec2 cssn = unpackPair(lat(ic, jc, 2), 1.0);
-        vec2 ax = t4.rg * 2.0 - 1.0;
-        // screen -> the cell's original frame
-        vec2 rel = gQ - moved;
-        rel = vec2(cssn.x * rel.x + cssn.y * rel.y, -cssn.y * rel.x + cssn.x * rel.y) * inv;
-        float al = dot(rel, ax);
-        rel += ax * (al / ct - al);
-        qo = s + rel;
-        // the shard's normal: tilted about its (spun) axis
-        vec2 axS = vec2(cssn.x * ax.x - cssn.y * ax.y, cssn.y * ax.x + cssn.x * ax.y);
-        nrm = vec3(vec2(-axS.y, axS.x) * (t4.b * 2.0 - 1.0), ct);
+        vec3 Ps;
+        vec3 ux;
+        vec3 uy;
+        vec4 t2;
+        pose(jc, ic, 0, s, Ps, ux, uy, t2);
+        if (t2.a < 0.5 / 255.0) return;           // past the lens / off the map
+        if (USE_BOUND && bound) {
+            // Every point of the piece lies within R (world) of the seed
+            // point, so on screen within K (R / Zn + |Pxy| (1/Zn - 1/Pz)) of
+            // its image, Zn being the nearest depth any part of it can have.
+            float R = t2.a * 2.0;
+            float zn = Ps.z - R;
+            if (zn > 0.02) {
+                vec2 scr = K_PROJ * Ps.xy / Ps.z - gCoff;
+                float lim = K_PROJ * (R / zn + length(Ps.xy) * (1.0 / zn - 1.0 / Ps.z));
+                if (length(gQ - scr) > lim) return;
+            }
+        }
+        vec3 n = cross(ux, uy);
+        vec3 d = vec3((gQ + gCoff) / K_PROJ, 1.0);
+        float den = dot(d, n);
+        float dl = length(d);
+        if (abs(den) < 0.04 * dl) return;         // edge-on
+        th = dot(Ps, n) / den;
+        if (th <= 0.05 || th >= hT) return;       // behind the lens, or not nearer
+        vec3 L = d * th - Ps;
+        qo = s + vec2(dot(L, ux), dot(L, uy)) * K_PROJ;
+        nrm = -n * sign(den);
+        // how far the piece has turned from the pane's own orientation (not
+        // the view angle: off-centre the view ray is oblique even to a pane at
+        // rest, and that must not shade or glint the unbroken glass)
+        cosv = abs(n.z);
+        img = t2.b;
+        // a piece about to pass the lens thins out over its last stretch
+        alpha = smoothstep(0.18, 0.32, Ps.z);
+    } else if (th >= hT) {
+        return;
     }
-    if (scale <= wScale) return;
 
     // the pane only ever covered the screen
     vec2 uvo = gC + qo / gAsp;
     if (uvo.x < 0.0 || uvo.x > 1.0 || uvo.y < 0.0 || uvo.y > 1.0) return;
-
+    // A crater cell (ring 0) has no inner neighbours, so its bisectors leave
+    // it open on the far side of the impact point: a phantom wedge reaching
+    // across the frame. Close it: a crater chip ends just past the centre.
+    if (jc == 0 && (dot(qo, s) < -0.3 * dot(s, s) || dot(qo, qo) > 9.0 * dot(s, s))) return;
     for (int k = 0; k < 9; ++k) {
         if (k == 4) continue;
-        if (bis(s, seedLat(jc + k / 3 - 1, ic + k - (k / 3) * 3 - 1), qo) < 0.0) return;
+        if (side(s, seedLat(jc + k / 3 - 1, ic + k - (k / 3) * 3 - 1), qo) < 0.0) return;
     }
 
-    wScale = scale;
-    wOrig = qo;
-    wAlpha = gBroken ? smoothstep(0.10, 0.30, inv)
-                       * (1.0 - smoothstep(max(Beats.z, 1.0) * 0.6, max(Beats.z, 1.0), gTau))
-                     : 1.0;
-    wCos = ct;
-    wNormal = nrm;
-    wJ = jc;
-    wI = ic;
-    wS = s;
+    hT = th;
+    hO = qo;
+    hN = nrm;
+    hC = cosv;
+    hImg = img;
+    hA = alpha * gEndGlass;
+    hJ = jc;
+    hSec = ic;
+    hS = s;
 }
+
+void search(bool glassGone) {
+    hT = 1.0e9;
+    hJ = -1;
+    if (glassGone) return;
+    // before the break nothing moves more than a few pixels
+    int reach = gBroken ? WIN_RINGS : 1;
+    for (int da = -WIN_RINGS; da <= WIN_RINGS; ++da) {
+        if (da < -reach || da > reach) continue;
+        for (int db = -WIN_SECT; db <= WIN_SECT; ++db) {
+            testCell(gJ0 + da, wrapSector(gI0 + db), false);
+        }
+    }
+    if (!gBroken) return;
+    // Late in the flight the average pieces have gone and what is left on
+    // screen is the slow ones, which come from further out than the average
+    // guess says: search around a slow-piece guess too, when it differs.
+    int ds = wrapSector(gI1) - wrapSector(gI0);
+    if (abs(gJ1 - gJ0) > 1 || (ds != 0 && abs(ds) != int(sectors) - 1 && abs(ds) > 1)) {
+        for (int da = -WIN_RINGS; da <= WIN_RINGS; ++da) {
+            for (int db = -WIN_SECT; db <= WIN_SECT; ++db) {
+                testCell(gJ1 + da, wrapSector(gI1 + db), false);
+            }
+        }
+    }
+    // The crater's chips (ring 0) let go first and fly longest, so they end
+    // up far from where the average flight says (often several sectors off).
+    // There are only `sectors` of them: test them all (the bound rejects most).
+    for (int i = 0; i < LAT_SECTORS; ++i) {
+        if (float(i) >= sectors) break;
+        testCell(0, i, true);
+    }
+}
+
+// Where the winner's hit point is on screen at shutter moment smp.
+vec2 screenAt(int smp) {
+    vec3 Ps;
+    vec3 ux;
+    vec3 uy;
+    vec4 t2;
+    pose(hJ, hSec, smp, hS, Ps, ux, uy, t2);
+    vec2 l = (hO - hS) / K_PROJ;
+    vec3 W = Ps + ux * l.x + uy * l.y;
+    return K_PROJ * W.xy / max(W.z, 0.05) - gCoff;
+}
+
+// The shard's motion across the shutter, packed into one byte for the blur
+// pass (shatter_blur.fsh): 5 bits of direction, 3 bits of length.
+const float VEL_LEN[8] = float[8](0.0, 2.0, 4.0, 8.0, 13.0, 20.0, 30.0, 45.0);
+
+float packVelocity(vec2 vpx) {
+    float len = length(vpx);
+    if (len < 1.0) return 0.0;
+    int li = 1;
+    for (int i = 1; i < 8; ++i) {
+        if (len >= 0.5 * (VEL_LEN[i - 1] + VEL_LEN[i])) li = i;
+    }
+    float a = atan(vpx.y, vpx.x);
+    float ai = mod(floor(a / TAU * 32.0 + 0.5), 32.0);
+    return (ai * 8.0 + float(li)) / 255.0;
+}
+
+// ---- the middle moment's winner, and its edges ------------------------------
+int wJ;
+int wI;
+vec2 wS;
+vec2 wOrig;
+vec2 wEdgeN;
+float wDistU;       // to its nearest real crack, pane units
+float wLine;        // revealed crack core
+float wGlow;        // revealed crack glow
+float wTip;         // crack tip spark
 
 // One edge of the winning cell: is it a real crack, has its front got here,
 // and what does it draw (core line, glow, tip spark)?
-void edgeAcc(int da, int db) {
+void edgeAcc(int da, int db, float scale) {
     // A crack between wedges is radial (beat 1). Inside a wedge it is a ring
     // crack (beat 2), and only some open; the crater's rings all go at beat 1.
     int jn = wJ + da;
@@ -232,7 +337,7 @@ void edgeAcc(int da, int db) {
     float f = (early ? gF1 : gF2) * (0.80 + 0.40 * eh);
     float mv = early ? gM1 : gM2;
     float rev = 1.0 - smoothstep(f - 0.035, f + 0.004, rho);
-    float dpx = max(dd, 0.0) * wScale / gPxU;
+    float dpx = max(dd, 0.0) * scale / gPxU;
     // not every crack is equal: ring cracks are fainter and thinner than the
     // radial ones, and each edge varies
     float eh2 = hash12(vec2(float(wJ + jn) * 2.91 + 5.1, ii + iin + 3.3));
@@ -246,6 +351,31 @@ void edgeAcc(int da, int db) {
     wTip = max(wTip, mv * tip * exp(-dpx / (3.0 * gK)));
 }
 
+// The colour of the hit over the world behind it.
+vec3 glassBase(vec3 world, vec2 uv, float rise) {
+    if (hT > 1.0e8) return world;
+    vec2 uvo = gC + hO / gAsp;
+    vec3 pic = texture(FrozenSampler, uvo).rgb;
+    // pressure: the pane takes on the crystal's colour as it bows
+    pic = mix(pic, pic * Energy.rgb * 1.7, 0.14 * rise);
+    // a tilted piece catches less of the light that lit the picture
+    pic *= 0.55 + 0.45 * hC;
+    vec3 g = pic;
+    if (hImg < 0.999) {
+        // clear glass: the live world, bent by the piece's tilt (red more
+        // than blue), a hint of green in the body, and the room reflected at
+        // grazing angles
+        vec2 refr = hN.xy * Glass.w / gAsp;
+        vec3 clear = vec3(texture(InSampler, uv + refr * 1.25).r,
+                          texture(InSampler, uv + refr).g,
+                          texture(InSampler, uv + refr * 0.75).b);
+        float fres = 0.04 + 0.96 * pow(1.0 - hC, 5.0);
+        clear = mix(clear * vec3(0.90, 0.97, 0.95), vec3(0.62, 0.66, 0.74), fres);
+        g = mix(clear, pic, hImg);
+    }
+    return mix(world, g, hA);
+}
+
 void main() {
     vec2 pix = floor(texCoord * OutSize);
     vec2 uv = (pix + 0.5) / OutSize;
@@ -254,7 +384,7 @@ void main() {
     float state = sh_stamp_state(texture(StampSampler, vec2(0.5)));
     float t = sh_elapsed(Clock.x, Clock.y);
     if (state < 1.5 || state > 2.5 || t < 0.0 || t >= Clock.z) {
-        fragColor = live0;          // exact copy: before, after, or done
+        fragColor = vec4(live0.rgb, 0.0);   // exact copy (no motion): before, after, or done
         return;
     }
 
@@ -268,8 +398,7 @@ void main() {
 
     float B2 = Beats.x;
     float BR = Beats.y;
-    float FLY = max(Beats.z, 1.0);
-    float tau = t - BR;                     // ticks since the break
+    float tau = t - BR;                     // ticks since the first piece let go
     bool broken = tau >= 0.0;
     float endFade = 1.0 - smoothstep(Clock.z - 14.0, Clock.z, t);
 
@@ -288,33 +417,53 @@ void main() {
     vec2 jit = mix(hash22(vec2(floor(jt), 7.7)), hash22(vec2(floor(jt) + 1.0, 7.7)),
                    smoothstep(0.0, 1.0, fract(jt))) - 0.5;
     vec2 q = (uv - C) * asp - jit * 2.0 * jAmp * pxU;
+    vec2 cOff = (C - 0.5) * asp;
 
     // ---- which part of the lattice can be here? ------------------------------
-    // Undo the AVERAGE motion to find the cell this pixel came from, then test
-    // the shards around it (per-shard speeds differ, hence the window).
-    float tp = broken ? tau + POP * (1.0 - exp(-tau)) : 0.0;
-    float zAvg = max(1.0 - Motion.x * tp, 0.10);
-    float fall = broken ? 0.5 * Motion.w * tau * tau : 0.0;
-    vec2 qg = q + vec2(0.0, fall);
-    float r0g = (length(qg) * zAvg - MU * tp) / (1.0 + Motion.y * tp);
-    r0g = max(r0g, R0 * 1.05);
+    // Undo the AVERAGE flight (perspective about the screen centre, outward
+    // push, fall) to find the cell this pixel most likely came from; the
+    // search window covers the per-piece spread around it.
+    // Two passes each: the release is staggered by distance from the impact,
+    // so the first guess's radius sets the flight time for the second. Guess
+    // 0 assumes an average piece, guess 1 the slowest kind (latest release,
+    // 80% depth speed, 60% outward speed).
+    vec2 paneG = q;
+    float r0g = max(length(q), R0 * 1.05);
+    vec2 paneS = q;
+    float r0s = r0g;
+    for (int it = 0; it < 2; ++it) {
+        float tl = t - (BR + Glass.x * r0g + 0.45);
+        float tp = (tl > 0.0) ? tl + POP * (1.0 - exp(-tl)) : 0.0;
+        float zAvg = max(1.0 - Motion.x * tp, 0.10);
+        float fall = (tl > 0.0) ? K_PROJ * 0.5 * Motion.w * tl * tl / zAvg : 0.0;
+        paneG = (q + cOff + vec2(0.0, fall)) * zAvg - cOff;
+        r0g = max(length(paneG) - K_PROJ * Motion.y * tp, R0 * 1.05);
+
+        float tls = t - (BR + Glass.x * r0s + 0.9);
+        float tps = (tls > 0.0) ? tls + POP * (1.0 - exp(-tls)) : 0.0;
+        float zs = max(1.0 - 0.8 * Motion.x * tps, 0.10);
+        float falls = (tls > 0.0) ? K_PROJ * 0.5 * Motion.w * tls * tls / zs : 0.0;
+        paneS = (q + cOff + vec2(0.0, falls)) * zs - cOff;
+        r0s = max(length(paneS) - 0.6 * K_PROJ * Motion.y * tps, R0 * 1.05);
+    }
 
     gQ = q;
+    gCoff = cOff;
     gC = C;
     gAsp = asp;
-    gT = t;
-    gTau = tau;
     gK = k1080;
     gPxU = pxU;
     gEnergy = energy;
-    gBroken = broken;
-    // Nothing moves before beat 2 (no slip, no bow), so until then a pixel's
-    // shard is simply the cell it is in: no transforms, no piece lookup, and a
-    // smaller window. Once every shard has flown, there is no glass at all.
+    gEndGlass = 1.0 - smoothstep(Clock.z - 16.0, Clock.z - 4.0, t);
+    // Nothing moves before beat 2, so until then a pixel's piece is simply the
+    // cell it is in: no poses, no rays, a smaller window.
     gStill = t < B2;
-    bool glassGone = broken && tau >= FLY;
+    gBroken = broken;
+    bool glassGone = t >= Clock.z - 4.0;
     gJ0 = int(floor(log(r0g / R0) / logG));
-    gI0 = int(floor(atan(qg.y, qg.x) / TAU * sectors));
+    gI0 = int(floor(atan(paneG.y, paneG.x) / TAU * sectors));
+    gJ1 = int(floor(log(r0s / R0) / logG));
+    gI1 = int(floor(atan(paneS.y, paneS.x) / TAU * sectors));
 
     // how far out the energy has crept along the cracks
     glowReach = broken ? 2.0 : 0.16 + 0.35 * (1.0 - exp(-t / 2.0))
@@ -323,46 +472,6 @@ void main() {
     gF2 = (t >= B2) ? frontAt(t - B2, CRACK2) : 0.0;
     gM1 = 1.0 - smoothstep(CRACK1 * 0.8, CRACK1, t);
     gM2 = (t >= B2) ? 1.0 - smoothstep(CRACK2 * 0.8, CRACK2, t - B2) : 0.0;
-
-    // ---- step 1: which shard is on top here? ---------------------------------
-    // Cheap per candidate: four texel reads for its piece's transform, the
-    // inverse map, and the bisector tests (bailing at the first miss). The
-    // expensive part (which cracks are open, glow, sparks) runs once, for the
-    // winner, in step 2. Before beat 2 nothing moves, so only the 3 x 3 cells
-    // around the pixel can hold it; after, faster pieces from inner rings and
-    // slower ones from outer rings can land here too (rings -2 .. +2).
-    wScale = -1.0;
-    wJ = -1;
-    wI = 0;
-    wAlpha = 0.0;
-    wCos = 1.0;
-    wNormal = vec3(0.0, 0.0, 1.0);
-    wS = vec2(0.0);
-    wOrig = vec2(0.0);
-    if (!glassGone) {
-        int reach = gStill ? 1 : 2;
-        for (int da = -2; da <= 2; ++da) {
-            if (da < -reach || da > reach) continue;
-            for (int db = -1; db <= 1; ++db) {
-                testCell(gJ0 + da, wrapSector(gI0 + db));
-            }
-        }
-    }
-
-    // ---- step 2: the winner's edges ------------------------------------------
-    wEdgeN = vec2(0.0, 1.0);
-    wDistU = 1.0e9;
-    wLine = 0.0;
-    wGlow = 0.0;
-    wTip = 0.0;
-    if (wScale > 0.0) {
-        for (int k = 0; k < 9; ++k) {
-            if (k == 4) continue;
-            edgeAcc(k / 3 - 1, k - (k / 3) * 3 - 1);
-        }
-    }
-    float wDist = wDistU * wScale / pxU;        // px to the nearest real crack
-    vec2 wEdge = wEdgeN;
 
     // ---- behind the glass ----------------------------------------------------
     float r = length(q);
@@ -412,51 +521,97 @@ void main() {
         world = mix(Energy.rgb, vec3(1.0), 0.35) * (0.55 + 0.65 * energy);
     }
 
-    vec3 col = world;
-    float sceneL = luma(world);
+    // ---- the search -------------------------------------------------------------
+    search(glassGone);
+    wJ = hJ;
+    wI = hSec;
+    wS = hS;
+    wOrig = hO;
+    float wT = hT;
+    vec3 wN = hN;
+    float wCos = hC;
+    float wImg = hImg;
+    float wAlpha = hA;
+    if (wT > 1.0e8) wJ = -1;
+    float scale = 1.0 / max(wT, 0.05);      // pane units -> screen, roughly
 
-    if (wScale > 0.0) {
-        vec2 uvo = C + wOrig / asp;
-        // the bevel refracts: within a few px of the border the edge bends the
-        // picture inward, red more than blue (dispersion)
-        float bev = 1.0 - smoothstep(0.0, 7.0 * k1080, wDist);
-        float bend = bev * (broken ? 5.0 : 2.0) * k1080 * pxU;
-        vec2 off = -wEdge * bend / asp;
-        vec3 g;
-        g.r = texture(FrozenSampler, uvo + off * 1.7).r;
-        g.g = texture(FrozenSampler, uvo + off * 1.0).g;
-        g.b = texture(FrozenSampler, uvo + off * 0.35).b;
-
-        // pressure: the pane takes on the crystal's colour as it bows
-        g = mix(g, g * Energy.rgb * 1.7, 0.14 * rise);
-        sceneL = mix(sceneL, luma(g), wAlpha);
-
-        // the cracks: a thin bright core, energy glowing out of it, sparks at
-        // the tips while they run. Once broken they become the shards' rims.
-        float crackAmt = broken ? exp(-tau / 3.0) : 1.0;
-        g = mix(g, vec3(1.0, 0.97, 1.0), wLine * 0.85 * crackAmt);
-        g += Energy.rgb * Energy.w * wGlow * energy * 0.85;
-        g += vec3(1.0, 0.92, 1.0) * wTip * 1.6;
-
-        if (broken) {
-            float lit = abs(wCos);
-            g *= 0.50 + 0.50 * lit;
-            if (wCos < 0.0) g *= 0.8;                       // the back of the glass
-            float fres = pow(1.0 - lit, 3.0);
-            g = mix(g, vec3(0.78, 0.82, 0.92) * 0.40, fres * 0.5);
-            // a light up and to the left, close enough that the highlight
-            // moves across a shard as a band rather than lighting it flat
-            vec3 L = normalize(vec3(-0.35 - 0.5 * q.x, 0.55 - 0.5 * q.y, 0.76));
-            vec3 H = normalize(L + vec3(0.0, 0.0, 1.0));
-            float spec = pow(max(dot(normalize(wNormal), H), 0.0), 160.0) * Look.y;
-            float rim = 1.0 - smoothstep(0.6 * k1080, 2.6 * k1080, wDist);
-            vec3 rimCol = mix(vec3(1.0), Energy.rgb, 0.45);
-            g += rimCol * rim * (0.30 + 1.4 * spec + 0.25 * flood);
-            g += vec3(1.0) * spec * 0.55;
-            g += Energy.rgb * flood * 0.22;                 // backlit by the flood
-            g += vec3(1.0) * exp(-tau / 1.2) * 0.20 * smoothstep(0.0, 0.4, tau);
+    wEdgeN = vec2(0.0, 1.0);
+    wDistU = 1.0e9;
+    wLine = 0.0;
+    wGlow = 0.0;
+    wTip = 0.0;
+    if (wJ >= 0) {
+        for (int k = 0; k < 9; ++k) {
+            if (k == 4) continue;
+            edgeAcc(k / 3 - 1, k - (k / 3) * 3 - 1, scale);
         }
-        col = mix(world, g, wAlpha);
+    }
+    float wDist = wDistU * scale / pxU;      // px to the nearest real crack
+
+    vec3 base = glassBase(world, uv, rise);
+    float sceneL = luma(base);
+    // the bevel refracts: near the border the edge bends the picture inward,
+    // red more than blue (only while the picture is still on the glass)
+    if (wJ >= 0 && wImg > 0.01) {
+        float bev = 1.0 - smoothstep(0.0, 7.0 * k1080, wDist);
+        vec2 off = -wEdgeN * bev * (broken ? 5.0 : 2.0) * k1080 * pxU / asp;
+        vec2 uvo = C + wOrig / asp;
+        vec3 disp = vec3(texture(FrozenSampler, uvo + off * 1.7).r,
+                         texture(FrozenSampler, uvo + off).g,
+                         texture(FrozenSampler, uvo + off * 0.35).b);
+        disp = mix(disp, disp * Energy.rgb * 1.7, 0.14 * rise) * (0.55 + 0.45 * wCos);
+        base = mix(base, disp, bev * wImg * wAlpha);
+    }
+    vec3 col = base;
+
+    // the shard's screen motion across the shutter, for the blur pass
+    float vel = 0.0;
+    if (wJ >= 0 && broken && wAlpha > 0.05) {
+        vec2 v = (screenAt(1) - screenAt(2)) / pxU;
+        // Only what the shard carries moves with it: its picture smears, but
+        // the world seen through clear glass does not (only the edges and
+        // the reflection travel), so a peeled piece barely blurs.
+        float carried = 0.15 + 0.85 * wImg;
+        vel = packVelocity(v * min(wAlpha * 1.5, 1.0) * carried);
+    }
+
+    // ---- what only the middle moment draws -------------------------------------
+    if (wJ >= 0) {
+        // the cracks: a thin bright core, energy glowing out of it, sparks at
+        // the tips. They stay with the picture as it peels off.
+        float crackAmt = broken ? wImg * wImg : 1.0;
+        col = mix(col, vec3(1.0, 0.97, 1.0), wLine * 0.85 * crackAmt * wAlpha);
+        col += (Energy.rgb * Energy.w * wGlow * energy * 0.85 + vec3(1.0, 0.92, 1.0) * wTip * 1.6)
+             * wAlpha;
+
+        if (!gStill) {
+            // light up and to the left, close enough that a highlight moves
+            // across a piece as a band rather than lighting it flat
+            vec3 Ld = normalize(vec3(-0.35 - 0.5 * q.x, 0.55 - 0.5 * q.y, -0.76));
+            vec3 V = -normalize(vec3((q + cOff) / K_PROJ, 1.0));
+            float sinT = sqrt(max(1.0 - wCos * wCos, 0.0));
+            // only a piece that has started to turn can catch the light: a
+            // face-on pane never glints (that was a blob on the unbroken glass)
+            float turned = smoothstep(0.02, 0.15, sinT);
+            float spec = pow(max(dot(wN, normalize(Ld + V)), 0.0), 160.0) * Look.y * turned;
+            float lit = max(dot(wN, Ld), 0.0);
+            // an edge is bright where it faces the light, dim elsewhere: a
+            // uniform outline reads as a wireframe, not as glass
+            vec2 l2 = normalize(vec2(-0.35, 0.55));
+            float facing = pow(max(dot(wEdgeN, l2), 0.0), 2.0);
+            // the glass has a thickness: a tilted piece shows its edge as a
+            // faintly green band along its border, as wide as the tilt allows
+            float band = Glass.z * k1080 * sinT * scale;
+            float edge = (1.0 - smoothstep(band * 0.55, band, wDist)) * step(0.7, band)
+                       * (broken ? 1.0 : 0.0);
+            vec3 edgeCol = vec3(0.62, 0.90, 0.82) * (0.25 + 0.6 * lit + 0.9 * facing + 2.0 * spec);
+            col = mix(col, edgeCol, edge * 0.75 * wAlpha);
+            float rim = 1.0 - smoothstep(0.5 * k1080, 1.8 * k1080, wDist);
+            col += mix(vec3(1.0), Energy.rgb, 0.45) * rim
+                 * (0.06 + 0.75 * facing + 1.2 * spec + 0.25 * flood)
+                 * wAlpha * (broken ? 1.0 : 0.0);
+            col += vec3(1.0) * spec * 0.6 * wAlpha;
+        }
     }
 
     // the impact point itself: white-hot until the pane lets go
@@ -492,8 +647,8 @@ void main() {
     float gate = broken ? max(flood * 4.0, 1.0 - smoothstep(0.0, 6.0, tau)) : 1.0;
     col = mix(col, soft, clamp(gate, 0.0, 1.0) * endFade);
 
-    // after the shards are gone and the flood has settled, nothing is left but
-    // the live frame: blend the last few ticks back to an exact copy
+    // nothing is left at the end but the live frame: blend the last ticks back
+    // to an exact copy
     col = mix(live0.rgb, col, broken ? endFade : 1.0);
-    fragColor = vec4(col, 1.0);
+    fragColor = vec4(col, vel * endFade > 0.0 ? vel : 0.0);
 }

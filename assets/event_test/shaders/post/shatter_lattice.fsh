@@ -1,24 +1,19 @@
 #version 330
 #extension GL_ARB_separate_shader_objects : require
 
-// Shatter: the pieces' motion for this frame, one slot per lattice cell.
+// Shatter: every piece's 3D pose for this frame, one slot per lattice cell,
+// at LAT_TIMES moments across the shutter (layout in shatter_common.glsl).
 //
-// A piece's transform depends only on the clock and the piece, never on the
-// pixel, so it is worked out here once per frame on a tiny target (160 x 10)
-// instead of once per candidate per pixel in the shatter pass (that was most
-// of a 6 ms frame). Each cell gets LAT_SLOT texels, two 16-bit numbers each:
+// A piece is a flat polygon of the pane, which sits at depth 1 in front of a
+// pinhole camera. Before the break it only slips and bows; once it is
+// released (staggered outward from the impact) it flies as a rigid body:
+// toward the camera and outward, falling, tumbling about a 3D axis. The
+// shatter pass hits each candidate piece's plane with the pixel's view ray,
+// which gives real perspective: a tilting shard foreshortens, its near edge
+// grows, pieces cross in depth.
 //
-//   k = 0  the cell's seed (static)                     [-6, 6]
-//   k = 1  where the seed is on screen now (moved)       [-8, 8]
-//   k = 2  cos / sin of the piece's spin
-//   k = 3  cos of its tumble, 1 / its scale
-//   k = 4  tumble axis (8 + 8 bit), sin of the tumble (8 bit), valid flag
-//
-// so the shatter pass maps a pixel back into the cell with
-//   qo = seed + untumble(unspin(q - moved) * invScale)
-//
-// Must stay in step with shatter.fsh: both derive the timing (rise, tp, fall)
-// from the same ShatterConfig in the same way.
+// Must stay in step with shatter.fsh: both derive the timing from the same
+// ShatterConfig in the same way.
 
 #include <minecraft:globals.glsl>
 #include <event_test:shatter_clock.glsl>
@@ -38,6 +33,7 @@ layout(std140) uniform ShatterConfig {
     vec4 Energy;
     vec4 Look;
     vec4 Motion;
+    vec4 Glass;
 };
 
 layout(location = 0) in vec2 texCoord;
@@ -48,7 +44,8 @@ void main() {
     ivec2 px = ivec2(floor(texCoord * OutSize));
     int cell = px.x / LAT_SLOT;
     int k = px.x - cell * LAT_SLOT;
-    float j = float(px.y);
+    int smp = px.y / LAT_RINGS;
+    float j = float(px.y - smp * LAT_RINGS);
     float ii = float(cell);
 
     sectors = clamp(Impact.z, 3.0, float(LAT_SECTORS));
@@ -62,21 +59,16 @@ void main() {
         return;
     }
 
-    float t = sh_elapsed(Clock.x, Clock.y);
+    float t = sh_elapsed(Clock.x, Clock.y) + sampleOffset(smp) * Glass.y;
     float B2 = Beats.x;
-    float tau = t - Beats.y;
-    bool broken = tau >= 0.0;
     float rise = smoothstep(B2 + 1.5, Beats.y, t);
-    float tp = broken ? tau + POP * (1.0 - exp(-tau)) : 0.0;
-    float fall = broken ? 0.5 * Motion.w * tau * tau : 0.0;
     float jt = t * 3.0;
     float pxU = 1.0 / max(InSize.y, 1.0);
     float k1080 = InSize.y / 1080.0;
+    vec2 cOff = (Impact.xy - 0.5) * vec2(InSize.x / max(InSize.y, 1.0), 1.0);
 
     // The piece this cell belongs to: its run of rings inside the wedge,
-    // between the ring cracks that actually open. Every cell of a piece gets
-    // the same transform, so a piece moves as one rigid shard (long blades and
-    // small chips, no seams where nothing broke).
+    // between the ring cracks that actually open (at most 4 rings).
     float lo = j;
     for (int n = 0; n < 3; ++n) {
         if (lo <= 0.0 || ringCracks(lo, ii)) break;
@@ -89,61 +81,78 @@ void main() {
     }
     vec2 sLo = seedAt(lo, ii);
     vec2 sHi = seedAt(hi, ii);
-    vec2 pc = 0.5 * (sLo + sHi);
+    // quantised here, so both passes rotate the piece about the same point
+    vec2 pc = unpackS2(packS2(0.5 * (sLo + sHi), PC_RANGE), PC_RANGE);
     float rIn = length(sLo) * exp(-0.5 * logG);
     float rOut = length(sHi) * exp(0.5 * logG);
     float rs = length(pc);
     vec2 dir = pc / max(rs, 1.0e-5);
     vec4 h = hash42(vec2(lo * 1.13 + 0.7, ii * 2.71 + 9.1));
     vec4 h2 = hash42(vec2(lo * 4.21 + 3.3, ii * 0.57 + 1.9));
+    vec4 h3 = hash42(vec2(lo * 2.37 + 8.1, ii * 1.33 + 4.4));
 
-    // beat 2: the piece slips once the ring crack outside it has run past
+    // ---- before the release: slip at beat 2, bow and tremble in the build ----
     float slip = (t >= B2) ? spring(t - (B2 + frontTime(min(rOut, REACH), CRACK2))) : 0.0;
-    vec2 slipVec = ((h.xy - 0.5) * 2.0 + dir * 0.5) * LURCH_PX * k1080 * pxU * slip;
+    vec2 slipPane = ((h.xy - 0.5) * 2.0 + dir * 0.5) * LURCH_PX * k1080 * pxU * slip;
     float slipRot = (h.z - 0.5) * 0.014 * slip;
-
-    // the build: the pane bows toward the viewer and trembles
     float bow = rise * rise * (0.6 + 0.8 * h.w) * exp(-rs * 1.4);
     vec2 trem = (hash22(vec2(floor(jt) + lo * 13.0, ii)) - 0.5) * 2.0 * 1.1 * rise * k1080 * pxU;
-    vec2 base = pc + slipVec + dir * 0.012 * bow + trem;
+    // pane units -> world units at depth 1 is a divide by K_PROJ; the bow pulls
+    // the pane toward the viewer, and perspective does the rest
+    vec3 D = vec3((slipPane + trem) / K_PROJ, -0.035 * bow);
+    vec4 q = quatAxisAngle(vec3(0.0, 0.0, 1.0), slipRot);
+    float img = 1.0;
 
-    // the break: toward the camera, outward, falling, spinning, tumbling
-    float vz = Motion.x * (0.86 + 0.28 * h2.x);
-    float kap = Motion.y * (0.75 + 0.50 * h2.y);
-    float z = broken ? 1.0 - vz * tp : 1.0;
-    float scale = (1.0 + 0.025 * bow) / max(z, 0.01);
-    vec2 pos = broken ? (base * (1.0 + kap * tp) + dir * MU * tp) / max(z, 0.01) - vec2(0.0, fall)
-                      : base;
-    // small chips spin fast, long blades slowly
-    float spin = (h2.z - 0.5) * 2.0 * Motion.z * clamp(0.10 / (rOut - rIn + 0.02), 0.35, 2.2);
-    float ang = slipRot + (broken ? spin * tp : 0.0);
-    // every piece tumbles at least a little, so a glint sweeps past instead of
-    // parking a slow piece in the highlight
-    float tr = (h2.w - 0.5) * 2.0;
-    tr = sign(tr) * (0.35 + 0.65 * abs(tr));
-    float tilt = broken ? tr * TILT * tp : 0.0;
-    float axA = hash11(lo * 17.0 + ii * 3.0 + 0.5) * TAU;
-    vec2 ax = vec2(cos(axA), sin(axA));
-    float ct = cos(tilt);
-    float cs = cos(ang);
-    float sn = sin(ang);
+    // ---- the release: staggered out from the impact, then a rigid flight ----
+    float tRel = Beats.y + Glass.x * rs + 0.9 * h3.x;
+    float tau = t - tRel;
+    if (tau > 0.0) {
+        float tp = tau + POP * (1.0 - exp(-tau));
+        // depth speed varies +-20% per piece: enough for pieces to pass each
+        // other in depth, little enough that the shatter pass's search window
+        // (built from the average flight) still finds every piece
+        float vz = Motion.x * (0.80 + 0.40 * h2.x);
+        float vo = Motion.y * (0.60 + 0.80 * h2.y);
+        vec2 lat = (h3.yz - 0.5) * 1.2 * Motion.y;
+        D += vec3((dir * vo + lat) * tp, -vz * tp);
+        D.y -= 0.5 * Motion.w * tau * tau;
+        // tumble about a 3D axis, mostly in the pane's plane; small chips
+        // spin fast, long blades slowly
+        float axA = hash11(lo * 17.0 + ii * 3.0 + 0.5) * TAU;
+        vec3 ax3 = normalize(vec3(cos(axA), sin(axA), (h.w - 0.5) * 0.6));
+        float tr = (h2.w - 0.5) * 2.0;
+        tr = sign(tr) * (0.35 + 0.65 * abs(tr));
+        float w = tr * Motion.z * clamp(0.10 / (rOut - rIn + 0.02), 0.4, 2.2);
+        q = quatMul(quatAxisAngle(ax3, w * tp), q);
+        // the frozen picture peels off the glass as it flies
+        // (it holds for a few ticks first, so the frozen frame is seen breaking)
+        img = 1.0 - smoothstep(3.0, 3.0 + max(Beats.z, 0.5), tau);
+    }
 
-    // where this cell's seed is on screen: pos + spin(scale * tumble(s - pc))
-    vec2 u = s - pc;
-    u += ax * (dot(u, ax) * (ct - 1.0));
-    u *= scale;
-    vec2 moved = pos + vec2(cs * u.x - sn * u.y, sn * u.x + cs * u.y);
+    bool valid = (1.0 + D.z) > 0.18 && abs(D.x) < D_RANGE && abs(D.y) < D_RANGE
+              && D.z > -DZ_RANGE;
 
-    bool valid = z > 0.09 && abs(moved.x) < POS_RANGE && abs(moved.y) < POS_RANGE;
+    // where this cell's seed point is now, as a displacement from where it sits
+    // on the pane at rest (exactly zero at rest: an unmoved pane must map
+    // every pixel back onto itself)
+    vec2 sp = (s - pc) / K_PROJ;
+    vec3 Ds = D + quatRot(q, vec3(sp, 0.0)) - vec3(sp, 0.0);
+    bool okS = abs(Ds.x) < D_RANGE && abs(Ds.y) < D_RANGE && Ds.z > -DZ_RANGE;
 
     if (k == 1) {
-        fragColor = packPair(moved, POS_RANGE);
+        fragColor = packS2(Ds.xy, D_RANGE);
     } else if (k == 2) {
-        fragColor = packPair(vec2(cs, sn), 1.0);
+        // how far the piece reaches from this cell's seed point (world units
+        // / 2, rounded up; 0 = gone): the shatter pass's crater-chip bound
+        float radPane = length(vec2((rOut - rIn) * 0.75 + 0.01, rOut * 3.1416 / sectors * 1.6));
+        if (lo == 0.0) radPane = max(radPane, 4.0 * rs + 0.02);     // crater chips reach the centre
+        float radW = (radPane + length(s - pc)) / K_PROJ;
+        float enc = clamp(ceil(radW / 2.0 * 255.0) / 255.0, 1.0 / 255.0, 1.0);
+        fragColor = vec4(packS16(Ds.z, DZ_RANGE), img, (valid && okS) ? enc : 0.0);
     } else if (k == 3) {
-        fragColor = vec4(pack16(ct * 0.5 + 0.5), pack16(1.0 / scale));
+        fragColor = packS2(q.xy, 1.0);
     } else {
-        fragColor = vec4(ax * 0.5 + 0.5, sin(tilt) * 0.5 + 0.5, valid ? 1.0 : 0.0);
+        fragColor = packS2(q.zw, 1.0);
     }
     // keeps the (size-only) input referenced, so the pass's bind group always
     // matches what the JSON supplies

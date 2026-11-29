@@ -12,18 +12,40 @@ const float CRACK1 = 3.6;      // ticks the radial cracks take to cross the fram
 const float CRACK2 = 3.0;      // ticks the ring cracks take (from beat 2)
 const float LURCH_PX = 4.0;    // per-piece slip at beat 2 (px at 1080p)
 const float POP = 0.9;         // extra ticks of travel in the first instant of the break
-const float MU = 0.0022;       // outward push every piece gets (screen heights/tick)
-const float TILT = 0.13;       // max tumble rate (rad/tick)
 const float RING_P = 0.5;      // share of ring cracks (outside the crater) that open
 
-// The lattice texture: one slot of LAT_SLOT texels per cell, x = sector,
-// y = ring. Rings 9+ start beyond the frame corner and are never drawn (ring 9
-// is still there as the neighbour that closes ring 8).
+// The lattice texture (written by shatter_lattice, read by shatter): one slot
+// of LAT_SLOT texels per cell, x = sector. Rows are ring + LAT_RINGS * sample:
+// the pieces are worked out at LAT_TIMES moments across the shutter, for the
+// motion blur. Rings 9+ start beyond the frame corner and are never drawn
+// (ring 9 is still there as the neighbour that closes ring 8).
+//
+//   k = 0  the cell's seed (static, pane units)              [-6, 6]
+//   k = 1  the seed point's 3D displacement x, y (world)     [-8, 8]
+//   k = 2  displacement z (16 bit) | frozen picture left (8) | reach (8):
+//          how far the piece extends from this point, world units / 2,
+//          rounded up; 0 = gone (past the lens, off the map)
+//   k = 3  orientation quaternion x, y
+//   k = 4  orientation quaternion z, w
 const int LAT_SLOT = 5;
 const int LAT_RINGS = 10;
+const int LAT_TIMES = 3;
 const int LAT_SECTORS = 32;
 const float SEED_RANGE = 6.0;  // seeds are packed in [-6, 6] (16 bit: ~0.2 px)
-const float POS_RANGE = 8.0;   // moved cell positions in [-8, 8]
+const float PC_RANGE = 6.0;
+const float D_RANGE = 8.0;
+const float DZ_RANGE = 4.0;
+
+// The pane sits at depth 1 in front of a pinhole camera and fills the frame
+// exactly: a point (X, Y, Z) lands at K_PROJ * (X, Y) / Z screen heights from
+// the centre. 0.5 / tan(35 deg): a 70 degree vertical field of view, the
+// game's default.
+const float K_PROJ = 0.7142857;
+
+// Shutter samples for the motion blur: offsets in units of the shutter length.
+float sampleOffset(int s) {
+    return (s == 1) ? 0.5 : ((s == 2) ? -0.5 : 0.0);
+}
 
 float sectors;                 // set by each pass's main()
 float logG;
@@ -108,6 +130,41 @@ vec4 packPair(vec2 v, float range) {
 
 vec2 unpackPair(vec4 t, float range) {
     return (vec2(unpack16(t.rg), unpack16(t.ba)) - 0.5) * 2.0 * range;
+}
+
+// Signed 16-bit, exact at zero: a piece at rest must map a pixel back onto
+// itself exactly, or the unbroken pane would shimmer at the cracks.
+vec2 packS16(float v, float range) {
+    float n = clamp(floor(v / range * 32767.0 + 0.5), -32767.0, 32767.0) + 32767.0;
+    float hi = floor(n / 256.0);
+    return vec2(hi, n - hi * 256.0) / 255.0;
+}
+
+float unpackS16(vec2 b, float range) {
+    vec2 by = floor(b * 255.0 + 0.5);
+    return (by.x * 256.0 + by.y - 32767.0) / 32767.0 * range;
+}
+
+vec4 packS2(vec2 v, float range) {
+    return vec4(packS16(v.x, range), packS16(v.y, range));
+}
+
+vec2 unpackS2(vec4 t, float range) {
+    return vec2(unpackS16(t.rg, range), unpackS16(t.ba, range));
+}
+
+// ---- quaternions ---------------------------------------------------------------
+vec4 quatAxisAngle(vec3 axis, float a) {
+    return vec4(axis * sin(0.5 * a), cos(0.5 * a));
+}
+
+vec4 quatMul(vec4 a, vec4 b) {
+    return vec4(a.w * b.xyz + b.w * a.xyz + cross(a.xyz, b.xyz), a.w * b.w - dot(a.xyz, b.xyz));
+}
+
+vec3 quatRot(vec4 q, vec3 v) {
+    vec3 t = 2.0 * cross(q.xyz, v);
+    return v + q.w * t + cross(q.xyz, t);
 }
 
 #endif
