@@ -1,0 +1,5 @@
+{
+  "sources": [
+    {"type": "directory", "source": "entity/models", "prefix": "entity/models/"}
+  ]
+}
