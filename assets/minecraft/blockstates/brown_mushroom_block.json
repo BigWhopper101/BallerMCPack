@@ -184,7 +184,7 @@
       "model": "minecraft:block/brown_mushroom_block_inventory"
     },
     "down=true,east=true,north=true,south=true,up=false,west=true": {
-      "model": "minecraft:block/brown_mushroom_block_inventory"
+      "model": "minecraft:block/sculksteel_ore"
     },
     "down=true,east=true,north=true,south=true,up=true,west=false": {
       "model": "minecraft:block/brown_mushroom_block_inventory"

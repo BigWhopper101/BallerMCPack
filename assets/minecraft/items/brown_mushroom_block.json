@@ -5,24 +5,17 @@
     "index": 0,
     "entries": [
       {
-        "threshold": 9999.0,
+        "threshold": 9994.0,
         "model": {
           "type": "minecraft:model",
-          "model": "minecraft:block/mana_block"
+          "model": "minecraft:block/sculksteel_ore"
         }
       },
       {
-        "threshold": 9998.0,
+        "threshold": 9995.0,
         "model": {
           "type": "minecraft:model",
-          "model": "minecraft:block/deepslate_mana_block"
-        }
-      },
-      {
-        "threshold": 9997.0,
-        "model": {
-          "type": "minecraft:model",
-          "model": "minecraft:block/end_mana_ore"
+          "model": "minecraft:block/spell_workstation"
         }
       },
       {
@@ -33,10 +26,24 @@
         }
       },
       {
-        "threshold": 9995.0,
+        "threshold": 9997.0,
         "model": {
           "type": "minecraft:model",
-          "model": "minecraft:block/spell_workstation"
+          "model": "minecraft:block/end_mana_ore"
+        }
+      },
+      {
+        "threshold": 9998.0,
+        "model": {
+          "type": "minecraft:model",
+          "model": "minecraft:block/deepslate_mana_block"
+        }
+      },
+      {
+        "threshold": 9999.0,
+        "model": {
+          "type": "minecraft:model",
+          "model": "minecraft:block/mana_block"
         }
       }
     ],
