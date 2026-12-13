@@ -1,6 +1,110 @@
 {
+  "hand_animation_on_swap": false,
   "model": {
-    "type": "minecraft:model",
-    "model": "minecraft:item/scroll_undead"
+    "type": "minecraft:range_dispatch",
+    "property": "minecraft:custom_model_data",
+    "index": 0,
+    "fallback": {
+      "type": "minecraft:model",
+      "model": "minecraft:item/scroll_undead"
+    },
+    "entries": [
+      {
+        "threshold": 1,
+        "model": {
+          "type": "minecraft:composite",
+          "models": [
+            {
+              "type": "minecraft:model",
+              "model": "minecraft:item/scroll_undead"
+            },
+            {
+              "type": "minecraft:model",
+              "model": "minecraft:item/scroll_glow/undead_1"
+            }
+          ]
+        }
+      },
+      {
+        "threshold": 2,
+        "model": {
+          "type": "minecraft:composite",
+          "models": [
+            {
+              "type": "minecraft:model",
+              "model": "minecraft:item/scroll_undead"
+            },
+            {
+              "type": "minecraft:model",
+              "model": "minecraft:item/scroll_glow/undead_2"
+            }
+          ]
+        }
+      },
+      {
+        "threshold": 3,
+        "model": {
+          "type": "minecraft:composite",
+          "models": [
+            {
+              "type": "minecraft:model",
+              "model": "minecraft:item/scroll_undead"
+            },
+            {
+              "type": "minecraft:model",
+              "model": "minecraft:item/scroll_glow/undead_3"
+            }
+          ]
+        }
+      },
+      {
+        "threshold": 4,
+        "model": {
+          "type": "minecraft:composite",
+          "models": [
+            {
+              "type": "minecraft:model",
+              "model": "minecraft:item/scroll_undead"
+            },
+            {
+              "type": "minecraft:model",
+              "model": "minecraft:item/scroll_glow/undead_4"
+            }
+          ]
+        }
+      },
+      {
+        "threshold": 5,
+        "model": {
+          "type": "minecraft:composite",
+          "models": [
+            {
+              "type": "minecraft:model",
+              "model": "minecraft:item/scroll_undead"
+            },
+            {
+              "type": "minecraft:model",
+              "model": "minecraft:item/scroll_glow/undead_5"
+            }
+          ]
+        }
+      },
+      {
+        "threshold": 6,
+        "model": {
+          "type": "minecraft:composite",
+          "models": [
+            {
+              "type": "minecraft:model",
+              "model": "minecraft:item/scroll_undead"
+            },
+            {
+              "type": "minecraft:model",
+              "model": "minecraft:item/scroll_glow/undead_6"
+            }
+          ]
+        }
+      }
+    ]
   }
 }

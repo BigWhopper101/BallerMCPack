@@ -1,0 +1,43 @@
+{
+  "parent": "minecraft:item/handheld",
+  "textures": {
+    "glow": "minecraft:item/scroll_glow/aqua_2",
+    "particle": "minecraft:item/scroll_aqua"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        7.49
+      ],
+      "to": [
+        16,
+        16,
+        8.51
+      ],
+      "shade": false,
+      "light_emission": 5,
+      "faces": {
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#glow"
+        },
+        "north": {
+          "uv": [
+            16,
+            0,
+            0,
+            16
+          ],
+          "texture": "#glow"
+        }
+      }
+    }
+  ]
+}

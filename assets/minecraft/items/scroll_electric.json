@@ -1,6 +1,110 @@
 {
+  "hand_animation_on_swap": false,
   "model": {
-    "type": "minecraft:model",
-    "model": "minecraft:item/scroll_electric"
+    "type": "minecraft:range_dispatch",
+    "property": "minecraft:custom_model_data",
+    "index": 0,
+    "fallback": {
+      "type": "minecraft:model",
+      "model": "minecraft:item/scroll_electric"
+    },
+    "entries": [
+      {
+        "threshold": 1,
+        "model": {
+          "type": "minecraft:composite",
+          "models": [
+            {
+              "type": "minecraft:model",
+              "model": "minecraft:item/scroll_electric"
+            },
+            {
+              "type": "minecraft:model",
+              "model": "minecraft:item/scroll_glow/electric_1"
+            }
+          ]
+        }
+      },
+      {
+        "threshold": 2,
+        "model": {
+          "type": "minecraft:composite",
+          "models": [
+            {
+              "type": "minecraft:model",
+              "model": "minecraft:item/scroll_electric"
+            },
+            {
+              "type": "minecraft:model",
+              "model": "minecraft:item/scroll_glow/electric_2"
+            }
+          ]
+        }
+      },
+      {
+        "threshold": 3,
+        "model": {
+          "type": "minecraft:composite",
+          "models": [
+            {
+              "type": "minecraft:model",
+              "model": "minecraft:item/scroll_electric"
+            },
+            {
+              "type": "minecraft:model",
+              "model": "minecraft:item/scroll_glow/electric_3"
+            }
+          ]
+        }
+      },
+      {
+        "threshold": 4,
+        "model": {
+          "type": "minecraft:composite",
+          "models": [
+            {
+              "type": "minecraft:model",
+              "model": "minecraft:item/scroll_electric"
+            },
+            {
+              "type": "minecraft:model",
+              "model": "minecraft:item/scroll_glow/electric_4"
+            }
+          ]
+        }
+      },
+      {
+        "threshold": 5,
+        "model": {
+          "type": "minecraft:composite",
+          "models": [
+            {
+              "type": "minecraft:model",
+              "model": "minecraft:item/scroll_electric"
+            },
+            {
+              "type": "minecraft:model",
+              "model": "minecraft:item/scroll_glow/electric_5"
+            }
+          ]
+        }
+      },
+      {
+        "threshold": 6,
+        "model": {
+          "type": "minecraft:composite",
+          "models": [
+            {
+              "type": "minecraft:model",
+              "model": "minecraft:item/scroll_electric"
+            },
+            {
+              "type": "minecraft:model",
+              "model": "minecraft:item/scroll_glow/electric_6"
+            }
+          ]
+        }
+      }
+    ]
   }
 }
