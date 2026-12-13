@@ -1,7 +1,110 @@
 {
   "hand_animation_on_swap": false,
   "model": {
-    "type": "minecraft:model",
-    "model": "minecraft:item/mage_book_fire_open"
+    "type": "minecraft:range_dispatch",
+    "property": "minecraft:custom_model_data",
+    "index": 0,
+    "fallback": {
+      "type": "minecraft:model",
+      "model": "minecraft:item/mage_book_fire_open"
+    },
+    "entries": [
+      {
+        "threshold": 1,
+        "model": {
+          "type": "minecraft:composite",
+          "models": [
+            {
+              "type": "minecraft:model",
+              "model": "minecraft:item/mage_book_fire_open"
+            },
+            {
+              "type": "minecraft:model",
+              "model": "minecraft:item/book_text/fire_1"
+            }
+          ]
+        }
+      },
+      {
+        "threshold": 2,
+        "model": {
+          "type": "minecraft:composite",
+          "models": [
+            {
+              "type": "minecraft:model",
+              "model": "minecraft:item/mage_book_fire_open"
+            },
+            {
+              "type": "minecraft:model",
+              "model": "minecraft:item/book_text/fire_2"
+            }
+          ]
+        }
+      },
+      {
+        "threshold": 3,
+        "model": {
+          "type": "minecraft:composite",
+          "models": [
+            {
+              "type": "minecraft:model",
+              "model": "minecraft:item/mage_book_fire_open"
+            },
+            {
+              "type": "minecraft:model",
+              "model": "minecraft:item/book_text/fire_3"
+            }
+          ]
+        }
+      },
+      {
+        "threshold": 4,
+        "model": {
+          "type": "minecraft:composite",
+          "models": [
+            {
+              "type": "minecraft:model",
+              "model": "minecraft:item/mage_book_fire_open"
+            },
+            {
+              "type": "minecraft:model",
+              "model": "minecraft:item/book_text/fire_4"
+            }
+          ]
+        }
+      },
+      {
+        "threshold": 5,
+        "model": {
+          "type": "minecraft:composite",
+          "models": [
+            {
+              "type": "minecraft:model",
+              "model": "minecraft:item/mage_book_fire_open"
+            },
+            {
+              "type": "minecraft:model",
+              "model": "minecraft:item/book_text/fire_5"
+            }
+          ]
+        }
+      },
+      {
+        "threshold": 6,
+        "model": {
+          "type": "minecraft:composite",
+          "models": [
+            {
+              "type": "minecraft:model",
+              "model": "minecraft:item/mage_book_fire_open"
+            },
+            {
+              "type": "minecraft:model",
+              "model": "minecraft:item/book_text/fire_6"
+            }
+          ]
+        }
+      }
+    ]
   }
 }

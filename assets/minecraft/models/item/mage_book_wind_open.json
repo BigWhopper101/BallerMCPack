@@ -7,7 +7,8 @@
 	],
 	"textures": {
 		"0": "block/mage_book_wind_open",
-		"particle": "block/mage_book_wind_open"
+		"particle": "block/mage_book_wind_open",
+		"text": "minecraft:block/book_text/wind_ink"
 	},
 	"elements": [
 		{
@@ -327,6 +328,74 @@
 						11.70149
 					],
 					"texture": "#0"
+				}
+			}
+		},
+		{
+			"name": "book_text_left",
+			"from": [
+				0.00137,
+				2.56293,
+				1
+			],
+			"to": [
+				8.00137,
+				2.56293,
+				15
+			],
+			"rotation": {
+				"angle": -11,
+				"axis": "z",
+				"origin": [
+					8,
+					1.7,
+					8
+				]
+			},
+			"shade": false,
+			"faces": {
+				"up": {
+					"uv": [
+						0,
+						0,
+						8,
+						14
+					],
+					"texture": "#text"
+				}
+			}
+		},
+		{
+			"name": "book_text_right",
+			"from": [
+				7.67925,
+				2.4461,
+				1
+			],
+			"to": [
+				15.67925,
+				2.4461,
+				15
+			],
+			"rotation": {
+				"angle": 11,
+				"axis": "z",
+				"origin": [
+					7.75,
+					1.1,
+					8
+				]
+			},
+			"shade": false,
+			"faces": {
+				"up": {
+					"uv": [
+						8,
+						0,
+						16,
+						14
+					],
+					"texture": "#text"
 				}
 			}
 		}
