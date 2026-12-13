@@ -1,0 +1,76 @@
+{
+  "textures": {
+    "wind": "minecraft:item/giant_wind_charge",
+    "particle": "minecraft:item/giant_wind_charge"
+  },
+  "elements": [
+    {
+      "from": [
+        6,
+        6,
+        6
+      ],
+      "to": [
+        10,
+        10,
+        10
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            1.0,
+            0.0,
+            2.0,
+            2.0
+          ],
+          "texture": "#wind"
+        },
+        "down": {
+          "uv": [
+            2.0,
+            2.0,
+            3.0,
+            0.0
+          ],
+          "texture": "#wind"
+        },
+        "west": {
+          "uv": [
+            0.0,
+            2.0,
+            1.0,
+            4.0
+          ],
+          "texture": "#wind"
+        },
+        "north": {
+          "uv": [
+            1.0,
+            2.0,
+            2.0,
+            4.0
+          ],
+          "texture": "#wind"
+        },
+        "east": {
+          "uv": [
+            2.0,
+            2.0,
+            3.0,
+            4.0
+          ],
+          "texture": "#wind"
+        },
+        "south": {
+          "uv": [
+            3.0,
+            2.0,
+            4.0,
+            4.0
+          ],
+          "texture": "#wind"
+        }
+      }
+    }
+  ]
+}

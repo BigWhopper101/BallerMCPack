@@ -1,0 +1,162 @@
+{
+  "textures": {
+    "wind": "minecraft:item/giant_wind_charge",
+    "particle": "minecraft:item/giant_wind_charge"
+  },
+  "elements": [
+    {
+      "from": [
+        4,
+        7,
+        4
+      ],
+      "to": [
+        12,
+        9,
+        12
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            5.75,
+            10.0,
+            7.75,
+            14.0
+          ],
+          "texture": "#wind"
+        },
+        "down": {
+          "uv": [
+            7.75,
+            14.0,
+            9.75,
+            10.0
+          ],
+          "texture": "#wind"
+        },
+        "west": {
+          "uv": [
+            3.75,
+            14.0,
+            5.75,
+            15.0
+          ],
+          "texture": "#wind"
+        },
+        "north": {
+          "uv": [
+            5.75,
+            14.0,
+            7.75,
+            15.0
+          ],
+          "texture": "#wind"
+        },
+        "east": {
+          "uv": [
+            7.75,
+            14.0,
+            9.75,
+            15.0
+          ],
+          "texture": "#wind"
+        },
+        "south": {
+          "uv": [
+            9.75,
+            14.0,
+            11.75,
+            15.0
+          ],
+          "texture": "#wind"
+        }
+      },
+      "rotation": {
+        "angle": -45,
+        "axis": "y",
+        "origin": [
+          8,
+          8,
+          8
+        ]
+      }
+    },
+    {
+      "from": [
+        5,
+        6,
+        5
+      ],
+      "to": [
+        11,
+        10,
+        11
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            1.5,
+            4.5,
+            3.0,
+            7.5
+          ],
+          "texture": "#wind"
+        },
+        "down": {
+          "uv": [
+            3.0,
+            7.5,
+            4.5,
+            4.5
+          ],
+          "texture": "#wind"
+        },
+        "west": {
+          "uv": [
+            0.0,
+            7.5,
+            1.5,
+            9.5
+          ],
+          "texture": "#wind"
+        },
+        "north": {
+          "uv": [
+            1.5,
+            7.5,
+            3.0,
+            9.5
+          ],
+          "texture": "#wind"
+        },
+        "east": {
+          "uv": [
+            3.0,
+            7.5,
+            4.5,
+            9.5
+          ],
+          "texture": "#wind"
+        },
+        "south": {
+          "uv": [
+            4.5,
+            7.5,
+            6.0,
+            9.5
+          ],
+          "texture": "#wind"
+        }
+      },
+      "rotation": {
+        "angle": -45,
+        "axis": "y",
+        "origin": [
+          8,
+          8,
+          8
+        ]
+      }
+    }
+  ]
+}
