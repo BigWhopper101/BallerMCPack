@@ -1,0 +1,110 @@
+{
+  "hand_animation_on_swap": false,
+  "model": {
+    "type": "minecraft:range_dispatch",
+    "property": "minecraft:custom_model_data",
+    "index": 0,
+    "fallback": {
+      "type": "minecraft:model",
+      "model": "minecraft:item/mage_book_earth_open"
+    },
+    "entries": [
+      {
+        "threshold": 1,
+        "model": {
+          "type": "minecraft:composite",
+          "models": [
+            {
+              "type": "minecraft:model",
+              "model": "minecraft:item/mage_book_earth_open"
+            },
+            {
+              "type": "minecraft:model",
+              "model": "minecraft:item/book_text/earth_1"
+            }
+          ]
+        }
+      },
+      {
+        "threshold": 2,
+        "model": {
+          "type": "minecraft:composite",
+          "models": [
+            {
+              "type": "minecraft:model",
+              "model": "minecraft:item/mage_book_earth_open"
+            },
+            {
+              "type": "minecraft:model",
+              "model": "minecraft:item/book_text/earth_2"
+            }
+          ]
+        }
+      },
+      {
+        "threshold": 3,
+        "model": {
+          "type": "minecraft:composite",
+          "models": [
+            {
+              "type": "minecraft:model",
+              "model": "minecraft:item/mage_book_earth_open"
+            },
+            {
+              "type": "minecraft:model",
+              "model": "minecraft:item/book_text/earth_3"
+            }
+          ]
+        }
+      },
+      {
+        "threshold": 4,
+        "model": {
+          "type": "minecraft:composite",
+          "models": [
+            {
+              "type": "minecraft:model",
+              "model": "minecraft:item/mage_book_earth_open"
+            },
+            {
+              "type": "minecraft:model",
+              "model": "minecraft:item/book_text/earth_4"
+            }
+          ]
+        }
+      },
+      {
+        "threshold": 5,
+        "model": {
+          "type": "minecraft:composite",
+          "models": [
+            {
+              "type": "minecraft:model",
+              "model": "minecraft:item/mage_book_earth_open"
+            },
+            {
+              "type": "minecraft:model",
+              "model": "minecraft:item/book_text/earth_5"
+            }
+          ]
+        }
+      },
+      {
+        "threshold": 6,
+        "model": {
+          "type": "minecraft:composite",
+          "models": [
+            {
+              "type": "minecraft:model",
+              "model": "minecraft:item/mage_book_earth_open"
+            },
+            {
+              "type": "minecraft:model",
+              "model": "minecraft:item/book_text/earth_6"
+            }
+          ]
+        }
+      }
+    ]
+  }
+}

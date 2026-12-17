@@ -1,0 +1,78 @@
+{
+  "parent": "minecraft:item/mage_book_earth_open",
+  "textures": {
+    "glow": "minecraft:block/book_text/earth_1"
+  },
+  "elements": [
+    {
+      "name": "book_text_left",
+      "from": [
+        0.00137,
+        2.58293,
+        1
+      ],
+      "to": [
+        8.00137,
+        2.58293,
+        15
+      ],
+      "rotation": {
+        "angle": -11,
+        "axis": "z",
+        "origin": [
+          8,
+          1.7,
+          8
+        ]
+      },
+      "shade": false,
+      "faces": {
+        "up": {
+          "uv": [
+            0,
+            0,
+            8,
+            14
+          ],
+          "texture": "#glow"
+        }
+      },
+      "light_emission": 2
+    },
+    {
+      "name": "book_text_right",
+      "from": [
+        7.67925,
+        2.4661,
+        1
+      ],
+      "to": [
+        15.67925,
+        2.4661,
+        15
+      ],
+      "rotation": {
+        "angle": 11,
+        "axis": "z",
+        "origin": [
+          7.75,
+          1.1,
+          8
+        ]
+      },
+      "shade": false,
+      "faces": {
+        "up": {
+          "uv": [
+            8,
+            0,
+            16,
+            14
+          ],
+          "texture": "#glow"
+        }
+      },
+      "light_emission": 2
+    }
+  ]
+}
