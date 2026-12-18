@@ -1,4 +1,5 @@
 {
+  "hand_animation_on_swap": false,
   "model": {
     "type": "minecraft:model",
     "model": "minecraft:item/trinket/token_silver_aqua_spin_05"
