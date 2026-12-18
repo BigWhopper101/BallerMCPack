@@ -1,6 +1,0 @@
-{
-  "parent": "minecraft:item/generated",
-  "textures": {
-    "layer0": "minecraft:item/trinket/gemring_emerald_bezel_45_0_m20_fire"
-  }
-}

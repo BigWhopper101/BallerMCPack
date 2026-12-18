@@ -1,6 +1,0 @@
-{
-  "parent": "minecraft:item/generated",
-  "textures": {
-    "layer0": "minecraft:item/trinket/gem_ring_silver_fire_spin_02"
-  }
-}

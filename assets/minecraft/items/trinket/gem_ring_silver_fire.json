@@ -1,7 +1,0 @@
-{
-  "hand_animation_on_swap": false,
-  "model": {
-    "type": "minecraft:model",
-    "model": "minecraft:item/trinket/gem_ring_silver_fire"
-  }
-}

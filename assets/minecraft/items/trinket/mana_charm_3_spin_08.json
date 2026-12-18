@@ -1,0 +1,7 @@
+{
+  "hand_animation_on_swap": false,
+  "model": {
+    "type": "minecraft:model",
+    "model": "minecraft:item/trinket/mana_charm_3_spin_08"
+  }
+}
