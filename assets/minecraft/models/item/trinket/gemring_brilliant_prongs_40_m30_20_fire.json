@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "minecraft:item/trinket/gemring_brilliant_prongs_40_m30_20_fire"
+  }
+}
