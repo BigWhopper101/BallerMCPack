@@ -1,0 +1,7 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "minecraft:item/gui/ws_arrow_ready"
+  },
+  "oversized_in_gui": true
+}
