@@ -1,0 +1,79 @@
+{
+  "providers": [
+    {
+      "type": "bitmap",
+      "file": "ballermc:font/spellfx/ring.png",
+      "height": 40,
+      "ascent": 18,
+      "chars": [
+        "\ue000\ue001\ue002\ue003",
+        "\ue004\ue005\ue006\ue007"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "ballermc:font/spellfx/star.png",
+      "height": 40,
+      "ascent": 18,
+      "chars": [
+        "\ue008\ue009\ue00a\ue00b",
+        "\ue00c\ue00d\ue00e\ue00f"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "ballermc:font/spellfx/seal.png",
+      "height": 40,
+      "ascent": 18,
+      "chars": [
+        "\ue010\ue011\ue012"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "ballermc:font/spellfx/halo.png",
+      "height": 40,
+      "ascent": 18,
+      "chars": [
+        "\ue013"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "ballermc:font/spellfx/beam.png",
+      "height": 40,
+      "ascent": 18,
+      "chars": [
+        "\ue014\ue015\ue016\ue017\ue018\ue019\ue01a\ue01b"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "ballermc:font/spellfx/burst.png",
+      "height": 40,
+      "ascent": 18,
+      "chars": [
+        "\ue01c\ue01d\ue01e\ue01f\ue020\ue021"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "ballermc:font/spellfx/wave.png",
+      "height": 40,
+      "ascent": 18,
+      "chars": [
+        "\ue022\ue023\ue024\ue025",
+        "\ue026\ue027\ue028\ue029"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "ballermc:font/spellfx/flare.png",
+      "height": 40,
+      "ascent": 18,
+      "chars": [
+        "\ue02a"
+      ]
+    }
+  ]
+}
