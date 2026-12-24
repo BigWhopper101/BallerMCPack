@@ -74,6 +74,222 @@
       "chars": [
         "\ue02a"
       ]
+    },
+    {
+      "type": "bitmap",
+      "file": "ballermc:font/spellfx/starline.png",
+      "height": 40,
+      "ascent": 18,
+      "chars": [
+        "\ue02b"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "ballermc:font/spellfx/sun.png",
+      "height": 40,
+      "ascent": 18,
+      "chars": [
+        "\ue02c"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "ballermc:font/spellfx/shaft.png",
+      "height": 40,
+      "ascent": 18,
+      "chars": [
+        "\ue02d"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "ballermc:font/spellfx/streak.png",
+      "height": 40,
+      "ascent": 18,
+      "chars": [
+        "\ue02e"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "ballermc:font/spellfx/crescent.png",
+      "height": 40,
+      "ascent": 18,
+      "chars": [
+        "\ue02f"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "ballermc:font/spellfx/slash.png",
+      "height": 40,
+      "ascent": 18,
+      "chars": [
+        "\ue030"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "ballermc:font/spellfx/crack.png",
+      "height": 40,
+      "ascent": 18,
+      "chars": [
+        "\ue031"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "ballermc:font/spellfx/crack_corrupt.png",
+      "height": 40,
+      "ascent": 18,
+      "chars": [
+        "\ue032"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "ballermc:font/spellfx/pulse_fire.png",
+      "height": 40,
+      "ascent": 18,
+      "chars": [
+        "\ue033"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "ballermc:font/spellfx/flash_fire.png",
+      "height": 40,
+      "ascent": 18,
+      "chars": [
+        "\ue034"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "ballermc:font/spellfx/outer_fire.png",
+      "height": 40,
+      "ascent": 18,
+      "chars": [
+        "\ue035"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "ballermc:font/spellfx/inner_fire.png",
+      "height": 40,
+      "ascent": 18,
+      "chars": [
+        "\ue036"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "ballermc:font/spellfx/pulse_wind.png",
+      "height": 40,
+      "ascent": 18,
+      "chars": [
+        "\ue037"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "ballermc:font/spellfx/flash_wind.png",
+      "height": 40,
+      "ascent": 18,
+      "chars": [
+        "\ue038"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "ballermc:font/spellfx/outer_wind.png",
+      "height": 40,
+      "ascent": 18,
+      "chars": [
+        "\ue039"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "ballermc:font/spellfx/inner_wind.png",
+      "height": 40,
+      "ascent": 18,
+      "chars": [
+        "\ue03a"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "ballermc:font/spellfx/pulse_earth.png",
+      "height": 40,
+      "ascent": 18,
+      "chars": [
+        "\ue03b"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "ballermc:font/spellfx/flash_earth.png",
+      "height": 40,
+      "ascent": 18,
+      "chars": [
+        "\ue03c"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "ballermc:font/spellfx/outer_earth.png",
+      "height": 40,
+      "ascent": 18,
+      "chars": [
+        "\ue03d"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "ballermc:font/spellfx/inner_earth.png",
+      "height": 40,
+      "ascent": 18,
+      "chars": [
+        "\ue03e"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "ballermc:font/spellfx/pulse_holy.png",
+      "height": 40,
+      "ascent": 18,
+      "chars": [
+        "\ue03f"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "ballermc:font/spellfx/flash_holy.png",
+      "height": 40,
+      "ascent": 18,
+      "chars": [
+        "\ue040"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "ballermc:font/spellfx/outer_holy.png",
+      "height": 40,
+      "ascent": 18,
+      "chars": [
+        "\ue041"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "ballermc:font/spellfx/inner_holy.png",
+      "height": 40,
+      "ascent": 18,
+      "chars": [
+        "\ue042"
+      ]
     }
   ]
 }
