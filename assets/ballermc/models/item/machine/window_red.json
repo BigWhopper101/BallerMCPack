@@ -1,0 +1,1 @@
+{"textures":{"window_red":"ballermc:block/machine/window_red","particle":"ballermc:block/machine/window_red"},"elements":[{"from":[6.16,6.544,8],"to":[9.84,9.456,8.096],"faces":{"south":{"texture":"#window_red","uv":[0,0,16,16]}},"shade":false,"light_emission":15}]}

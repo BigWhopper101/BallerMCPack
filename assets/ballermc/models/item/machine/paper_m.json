@@ -1,1 +1,0 @@
-{"textures":{"paper_m":"ballermc:block/machine/paper_m","particle":"ballermc:block/machine/paper_m"},"elements":[{"from":[5.04,-1.6,8.92],"to":[10.96,17.6,8.944],"faces":{"south":{"texture":"#paper_m","uv":[0,0,16,16]},"north":{"texture":"#paper_m","uv":[0,0,16,16]}}}]}
