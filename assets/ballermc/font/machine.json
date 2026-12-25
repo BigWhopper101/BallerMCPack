@@ -1,0 +1,190 @@
+{
+ "providers": [
+  {
+   "type": "space",
+   "advances": {
+    "\ue1f0": 400
+   }
+  },
+  {
+   "type": "bitmap",
+   "file": "ballermc:font/machine/halo.png",
+   "height": 40,
+   "ascent": 18,
+   "chars": [
+    "\ue100"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "ballermc:font/machine/flare.png",
+   "height": 40,
+   "ascent": 18,
+   "chars": [
+    "\ue101"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "ballermc:font/machine/ripple.png",
+   "height": 40,
+   "ascent": 18,
+   "chars": [
+    "\ue102"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "ballermc:font/machine/jet.png",
+   "height": 40,
+   "ascent": 18,
+   "chars": [
+    "\ue104"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "ballermc:font/machine/hall.png",
+   "height": 40,
+   "ascent": 18,
+   "chars": [
+    "\ue120"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "ballermc:font/machine/crystal.png",
+   "height": 40,
+   "ascent": 18,
+   "chars": [
+    "\ue121"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "ballermc:font/machine/claw1.png",
+   "height": 40,
+   "ascent": 18,
+   "chars": [
+    "\ue122"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "ballermc:font/machine/claw2.png",
+   "height": 40,
+   "ascent": 18,
+   "chars": [
+    "\ue123"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "ballermc:font/machine/claw3.png",
+   "height": 40,
+   "ascent": 18,
+   "chars": [
+    "\ue124"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "ballermc:font/machine/beam1.png",
+   "height": 40,
+   "ascent": 18,
+   "chars": [
+    "\ue125"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "ballermc:font/machine/beam2.png",
+   "height": 40,
+   "ascent": 18,
+   "chars": [
+    "\ue126"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "ballermc:font/machine/beam3.png",
+   "height": 40,
+   "ascent": 18,
+   "chars": [
+    "\ue127"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "ballermc:font/machine/rings.png",
+   "height": 40,
+   "ascent": 18,
+   "chars": [
+    "\ue128"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "ballermc:font/machine/lim1.png",
+   "height": 40,
+   "ascent": 18,
+   "chars": [
+    "\ue129"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "ballermc:font/machine/lim2.png",
+   "height": 40,
+   "ascent": 18,
+   "chars": [
+    "\ue12a"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "ballermc:font/machine/lim3.png",
+   "height": 40,
+   "ascent": 18,
+   "chars": [
+    "\ue12b"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "ballermc:font/machine/lim4.png",
+   "height": 40,
+   "ascent": 18,
+   "chars": [
+    "\ue12c"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "ballermc:font/machine/dial.png",
+   "height": 40,
+   "ascent": 18,
+   "chars": [
+    "\ue12d"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "ballermc:font/machine/valve.png",
+   "height": 40,
+   "ascent": 18,
+   "chars": [
+    "\ue12e"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "ballermc:font/machine/slats.png",
+   "height": 40,
+   "ascent": 18,
+   "chars": [
+    "\ue12f"
+   ]
+  }
+ ]
+}
