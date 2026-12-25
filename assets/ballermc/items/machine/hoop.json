@@ -17,31 +17,6 @@
     "type": "minecraft:custom_model_data",
     "index": 2,
     "default": 16777215
-   },
-   {
-    "type": "minecraft:custom_model_data",
-    "index": 3,
-    "default": 16777215
-   },
-   {
-    "type": "minecraft:custom_model_data",
-    "index": 4,
-    "default": 16777215
-   },
-   {
-    "type": "minecraft:custom_model_data",
-    "index": 5,
-    "default": 16777215
-   },
-   {
-    "type": "minecraft:custom_model_data",
-    "index": 6,
-    "default": 16777215
-   },
-   {
-    "type": "minecraft:custom_model_data",
-    "index": 7,
-    "default": 16777215
    }
   ]
  }

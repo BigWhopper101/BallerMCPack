@@ -3,19 +3,8 @@
   {
    "type": "space",
    "advances": {
-    "\ue1f0": 400,
-    "\ue1f1": 1
+    "\ue1f0": 400
    }
-  },
-  {
-   "type": "bitmap",
-   "file": "ballermc:font/machine/led.png",
-   "height": 9,
-   "ascent": 8,
-   "chars": [
-    "\ue110\ue111\ue112\ue113\ue114\ue115\ue116\ue117\ue118\ue119",
-    "\ue120\ue121\ue122\ue123\ue124\ue125\ue126\ue127\ue128\ue129"
-   ]
   }
  ]
 }
