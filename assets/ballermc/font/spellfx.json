@@ -290,6 +290,24 @@
       "chars": [
         "\ue042"
       ]
+    },
+    {
+      "type": "bitmap",
+      "file": "ballermc:font/spellfx/outer_soul.png",
+      "height": 40,
+      "ascent": 18,
+      "chars": [
+        "\ue043"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "ballermc:font/spellfx/inner_soul.png",
+      "height": 40,
+      "ascent": 18,
+      "chars": [
+        "\ue044"
+      ]
     }
   ]
 }
