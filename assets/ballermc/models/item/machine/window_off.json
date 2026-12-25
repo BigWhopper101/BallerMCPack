@@ -1,0 +1,1 @@
+{"textures":{"window_off":"ballermc:block/machine/window_off","particle":"ballermc:block/machine/window_off"},"elements":[{"from":[6.16,6.544,8],"to":[9.84,9.456,8.096],"faces":{"south":{"texture":"#window_off","uv":[0,0,16,16]}}}]}
