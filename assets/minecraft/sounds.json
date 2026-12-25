@@ -205,5 +205,265 @@
         "stream": false
       }
     ]
+  },
+  "bmc.incident.action_button": {
+    "category": "master",
+    "sounds": [
+      {
+        "attenuation_distance": 16,
+        "name": "custom/incident_action_button",
+        "stream": false
+      }
+    ]
+  },
+  "bmc.incident.arm_loop.1.a": {
+    "category": "master",
+    "sounds": [
+      {
+        "attenuation_distance": 34,
+        "name": "custom/incident_arm_loop_1",
+        "stream": false
+      }
+    ]
+  },
+  "bmc.incident.arm_loop.1.b": {
+    "category": "master",
+    "sounds": [
+      {
+        "attenuation_distance": 34,
+        "name": "custom/incident_arm_loop_1",
+        "stream": false
+      }
+    ]
+  },
+  "bmc.incident.arm_loop.1.c": {
+    "category": "master",
+    "sounds": [
+      {
+        "attenuation_distance": 34,
+        "name": "custom/incident_arm_loop_1",
+        "stream": false
+      }
+    ]
+  },
+  "bmc.incident.arm_loop.2.a": {
+    "category": "master",
+    "sounds": [
+      {
+        "attenuation_distance": 34,
+        "name": "custom/incident_arm_loop_2",
+        "stream": false
+      }
+    ]
+  },
+  "bmc.incident.arm_loop.2.b": {
+    "category": "master",
+    "sounds": [
+      {
+        "attenuation_distance": 34,
+        "name": "custom/incident_arm_loop_2",
+        "stream": false
+      }
+    ]
+  },
+  "bmc.incident.arm_loop.2.c": {
+    "category": "master",
+    "sounds": [
+      {
+        "attenuation_distance": 34,
+        "name": "custom/incident_arm_loop_2",
+        "stream": false
+      }
+    ]
+  },
+  "bmc.incident.barricade": {
+    "category": "master",
+    "sounds": [
+      {
+        "attenuation_distance": 32,
+        "name": "custom/incident_barricade",
+        "stream": false
+      }
+    ]
+  },
+  "bmc.incident.breaker_off": {
+    "category": "master",
+    "sounds": [
+      {
+        "attenuation_distance": 24,
+        "name": "custom/incident_breaker_off",
+        "stream": false
+      }
+    ]
+  },
+  "bmc.incident.breaker_on": {
+    "category": "master",
+    "sounds": [
+      {
+        "attenuation_distance": 24,
+        "name": "custom/incident_breaker_on",
+        "stream": false
+      }
+    ]
+  },
+  "bmc.incident.coolant_drain": {
+    "category": "master",
+    "sounds": [
+      {
+        "attenuation_distance": 26,
+        "name": "custom/incident_coolant_drain",
+        "stream": false
+      }
+    ]
+  },
+  "bmc.incident.coolant_fill": {
+    "category": "master",
+    "sounds": [
+      {
+        "attenuation_distance": 26,
+        "name": "custom/incident_coolant_fill",
+        "stream": false
+      }
+    ]
+  },
+  "bmc.incident.crystal_spin": {
+    "category": "master",
+    "sounds": [
+      {
+        "attenuation_distance": 56,
+        "name": "custom/incident_crystal_spin",
+        "stream": false
+      }
+    ]
+  },
+  "bmc.incident.facility_groan.1": {
+    "category": "master",
+    "sounds": [
+      {
+        "attenuation_distance": 48,
+        "name": "custom/incident_facility_groan_1",
+        "stream": false
+      }
+    ]
+  },
+  "bmc.incident.facility_groan.2": {
+    "category": "master",
+    "sounds": [
+      {
+        "attenuation_distance": 48,
+        "name": "custom/incident_facility_groan_2",
+        "stream": false
+      }
+    ]
+  },
+  "bmc.incident.facility_groan.3": {
+    "category": "master",
+    "sounds": [
+      {
+        "attenuation_distance": 48,
+        "name": "custom/incident_facility_groan_3",
+        "stream": false
+      }
+    ]
+  },
+  "bmc.incident.facility_groan.4": {
+    "category": "master",
+    "sounds": [
+      {
+        "attenuation_distance": 48,
+        "name": "custom/incident_facility_groan_4",
+        "stream": false
+      }
+    ]
+  },
+  "bmc.incident.facility_groan.5": {
+    "category": "master",
+    "sounds": [
+      {
+        "attenuation_distance": 48,
+        "name": "custom/incident_facility_groan_5",
+        "stream": false
+      }
+    ]
+  },
+  "bmc.incident.facility_groan.6": {
+    "category": "master",
+    "sounds": [
+      {
+        "attenuation_distance": 48,
+        "name": "custom/incident_facility_groan_6",
+        "stream": false
+      }
+    ]
+  },
+  "bmc.incident.lever_step": {
+    "category": "master",
+    "sounds": [
+      {
+        "attenuation_distance": 12,
+        "name": "custom/incident_lever_step",
+        "stream": false
+      }
+    ]
+  },
+  "bmc.incident.limiter_lock": {
+    "category": "master",
+    "sounds": [
+      {
+        "attenuation_distance": 36,
+        "name": "custom/incident_limiter_lock",
+        "stream": false
+      }
+    ]
+  },
+  "bmc.incident.refused": {
+    "category": "master",
+    "sounds": [
+      {
+        "attenuation_distance": 12,
+        "name": "custom/incident_refused",
+        "stream": false
+      }
+    ]
+  },
+  "bmc.incident.steam_loop.a": {
+    "category": "master",
+    "sounds": [
+      {
+        "attenuation_distance": 24,
+        "name": "custom/incident_steam_loop",
+        "stream": false
+      }
+    ]
+  },
+  "bmc.incident.steam_loop.b": {
+    "category": "master",
+    "sounds": [
+      {
+        "attenuation_distance": 24,
+        "name": "custom/incident_steam_loop",
+        "stream": false
+      }
+    ]
+  },
+  "bmc.incident.steam_loop.c": {
+    "category": "master",
+    "sounds": [
+      {
+        "attenuation_distance": 24,
+        "name": "custom/incident_steam_loop",
+        "stream": false
+      }
+    ]
+  },
+  "bmc.incident.steam_loop.d": {
+    "category": "master",
+    "sounds": [
+      {
+        "attenuation_distance": 24,
+        "name": "custom/incident_steam_loop",
+        "stream": false
+      }
+    ]
   }
 }
