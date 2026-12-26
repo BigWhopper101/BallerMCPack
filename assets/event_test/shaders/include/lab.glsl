@@ -8,63 +8,27 @@
 // ticks), 2 = where the crystal points (value: 512 = a full turn), 3 = how fast
 // it turns (value: degrees a second * 4), 4 5 6 = a crack opens (value: how
 // strong, 100), 7 = the glass gives way (value * 4 = ticks until all of it has).
+// The vertex shader (lab.vsh) turns the cues into the values below.
 // It never runs together with LIGHT: they share cues 0..7.
+#include <event_test:crack_data.glsl>
+layout(location = 5) flat in vec4 crackPos[3];
+layout(location = 8) flat in vec4 labA;             // on, lamps left, angle, how much glass is gone
+layout(location = 11) flat in vec3 opened;
 uniform sampler2D LabSampler;
 const ivec3 LAB_SIZE = ivec3(44, 11, 45);
 const vec3 LAB_LO = vec3(-22.5, -10.5, -22.5);      // P of the picture's first corner
-const int CRACKS = 3;
 const vec3 RAY = vec3(1.0, 0.93, 0.98);             // pale: a lamp behind stone, not neon
-
-float labOn() {
-    vec2 a = cue(0), b = cue(1);
-    if (a.x < 0.0) {
-        return 0.0;
-    }
-    return b.x > 0.0 ? 1.0 - ease(b.x / max(b.y, 1.0)) : 1.0;
-}
-// the lamps stutter twice and are gone
-float lampsLeft() {
-    vec2 a = cue(0);
-    float t = a.x, low = a.y / 100.0;
-    float f = t < 3.0 ? 0.35 : t < 6.0 ? 0.9 : t < 8.0 ? 0.2 : t < 13.0 ? 0.7 : mix(0.45, 0.0, ease((t - 13.0) / 12.0));
-    return mix(low, 1.0, t < 0.0 ? 1.0 : f);
-}
-float turned() { return cue(2).y / 512.0 * 6.2831853 - cue(3).y / 4.0 / 20.0 * 0.01745329 * cue(2).x; }
+const float MAP = 112.0, MAP_WIDE = 2.3;            // shadow picture of a crack: pixels, and half its width one block away
 
 struct Crack { vec3 at; vec3 outward; vec3 along; float power; float seed; };
 Crack crackAt(int i) {
     Crack c;
-    vec2 q = cue(4 + i);
-    // opening is a jerk: almost all at once, then it settles
-    float x = max(q.x, 0.0);
-    float open = q.x < 0.0 ? 0.0 : 1.0 - exp(-x / 2.2) * cos(x * 0.55);
-    float a = (i == 0 ? 3.50 : i == 1 ? 1.15 : 5.35) + turned();
-    float h = i == 0 ? -4.9 : i == 1 ? -3.6 : -6.0;
-    // it broke loose, so it no longer turns dead straight: the cracks rise and sink once a turn
-    h += 0.40 * sin(a + float(i) * 1.7);
-    c.outward = vec3(cos(a), 0.0, sin(a));
-    c.along = vec3(-sin(a), 0.0, cos(a));
-    c.at = vec3(0.0, h, 0.0) + c.outward * 5.7;
+    c.at = crackPos[i].xyz;
+    c.power = crackPos[i].w;
+    c.outward = normalize(vec3(c.at.x, 0.0, c.at.z));
+    c.along = vec3(-c.outward.z, 0.0, c.outward.x);
     c.seed = float(i) * 7.0 + 3.0;
-    c.power = open * q.y / 100.0 * (0.94 + 0.06 * sin(now() * 1.1 + c.seed) * sin(now() * 0.37));
     return c;
-}
-// the crack as you see it, painted on the stone: a jagged slit in big pixels,
-// with a thinner one branching off. P = a point on the crystal
-float slit(Crack c, vec3 P) {
-    float r = length(P.xz);
-    if (dot(P, c.outward) < 0.0) {
-        return 0.0;
-    }
-    vec2 u = vec2(asin(clamp(dot(P, c.along) / max(r, 0.1), -1.0, 1.0)) * r, P.y - c.at.y);
-    u = floor(u * 8.0) / 8.0 + 0.0625;
-    float seg = floor(u.y * 1.6), f = u.y * 1.6 - seg;
-    float line = mix(hash1(vec3(seg, c.seed, 7.0)), hash1(vec3(seg + 1.0, c.seed, 7.0)), f) - 0.5;
-    float wide = 0.24 * (1.0 - abs(u.y) / 2.6) * (0.55 + 0.9 * hash1(vec3(u.y * 8.0, c.seed, 8.0)));
-    float a = abs(u.y) < 2.6 && abs(u.x - line * 1.1) < wide ? 1.0 : 0.0;
-    float side = c.seed > 9.0 ? 1.0 : -1.0, v = u.y - 0.5 + 0.7 * u.x * side;
-    float b = u.x * side > 0.0 && u.x * side < 1.7 && abs(v + 0.35 * (hash1(vec3(floor(u.x * 3.0), c.seed, 9.0)) - 0.5)) < 0.13 - 0.05 * u.x * side ? 0.6 : 0.0;
-    return max(a, b);
 }
 // what the edges of the crack let through towards a direction: a jagged gap
 // with splinters of stone standing in it. w = softness of an edge
@@ -85,29 +49,25 @@ float gap(Crack c, vec3 d, float w) {
     }
     return m;
 }
-// how much light gets from p (relative to the anchor) to q through the blocks
-float reach(vec3 p, vec3 q, int most) {
-    vec3 ro = p - LAB_LO, d = q - p;
-    float len = length(d);
-    d /= len;
+// Light from p towards d through the blocks: what is left of it after len, and
+// where something solid stopped it. Empty space is crossed in jumps: every
+// empty block knows how far the next thing is.
+float trace(vec3 p, vec3 d, float len, int most, out float stop) {
+    vec3 ro = p - LAB_LO;
     vec3 inv = 1.0 / (abs(d) + 1e-7) * mix(vec3(-1.0), vec3(1.0), greaterThanEqual(d, vec3(0.0)));
     ivec3 c = ivec3(floor(ro)), st = ivec3(sign(inv));
-    vec3 tm = (vec3(c) + max(vec3(st), 0.0) - ro) * inv, td = abs(inv);
+    vec3 up = max(vec3(st), 0.0);
     float t = 0.0, tr = 1.0;
-    vec2 gone = cue(7);
-    float broken = gone.x < 0.0 ? -1.0 : gone.x / max(gone.y * 4.0, 1.0) * 250.0;
     int axis = 1;
+    stop = len;
     for (int i = 0; i < most && t < len; i++) {
+        int jump = 1;
         if (all(greaterThanEqual(c, ivec3(0))) && all(lessThan(c, LAB_SIZE))) {
             ivec2 at = ivec2(c.y * LAB_SIZE.x + c.x, c.z);
-            vec2 k = texelFetch(LabSampler, at, 0).rg * 255.0;
-            if (k.r > 150.0 || k.r > 90.0 && k.g > broken) {
-                vec3 f = ro + d * t - vec3(c);
-                vec2 u = axis == 0 ? f.zy : axis == 1 ? f.xz : f.xy;
-                vec2 e = min(u, 1.0 - u) * 16.0;
-                bool rim = min(e.x, e.y) < 1.0;
-                tr *= k.r > 150.0 ? (rim ? 0.45 : 0.85) : (rim ? 0.02 : 0.30);
-            } else if (k.r > 30.0 && k.r < 90.0) {
+            vec3 k = texelFetch(LabSampler, at, 0).rgb * 255.0;
+            if (k.r < 30.0) {
+                jump = int(k.b + 0.5);
+            } else if (k.r < 90.0) {
                 vec3 b = floor(texelFetch(LabSampler, at + ivec2(0, LAB_SIZE.z), 0).rgb * 255.0 + 0.5);
                 vec3 lo = vec3(floor(b.r / 16.0), mod(b.r, 16.0), floor(b.g / 16.0)) / 15.0;
                 vec3 hi = vec3(mod(b.g, 16.0), floor(b.b / 16.0), mod(b.b, 16.0)) / 15.0;
@@ -115,19 +75,38 @@ float reach(vec3 p, vec3 q, int most) {
                 vec3 mn = min(x, y), mx = max(x, y);
                 float t0 = max(mn.x, max(mn.y, mn.z)), t1 = min(mx.x, min(mx.y, mx.z));
                 if (t1 > max(t0, 0.0) + 1e-4 && t0 < len) {
+                    stop = max(t0, 0.0);
+                    return tr;
+                }
+            } else if (k.r > 150.0 || k.g > labA.w) {
+                vec3 f = ro + d * t - vec3(c);
+                vec2 u = axis == 0 ? f.zy : axis == 1 ? f.xz : f.xy;
+                vec2 e = min(u, 1.0 - u) * 16.0;
+                bool rim = min(e.x, e.y) < 1.0;
+                tr *= k.r > 150.0 ? (rim ? 0.45 : 0.85) : (rim ? 0.02 : 0.30);
+                if (tr < 0.01) {
+                    stop = t;
                     return 0.0;
                 }
             }
-            if (tr < 0.01) {
-                return 0.0;
-            }
         }
-        if (tm.x < tm.y && tm.x < tm.z) { c.x += st.x; t = tm.x; tm.x += td.x; axis = 0; }
-        else if (tm.y < tm.z) { c.y += st.y; t = tm.y; tm.y += td.y; axis = 1; }
-        else { c.z += st.z; t = tm.z; tm.z += td.z; axis = 2; }
+        // out of the cube of empty blocks around this one
+        vec3 out3 = (vec3(c) + up + vec3(st * (jump - 1)) - ro) * inv;
+        axis = out3.x < out3.y && out3.x < out3.z ? 0 : out3.y < out3.z ? 1 : 2;
+        t = out3[axis];
+        ivec3 n = ivec3(floor(ro + d * t));
+        n[axis] = c[axis] + st[axis] * jump;
+        c = jump == 1 ? c + ivec3(axis == 0, axis == 1, axis == 2) * st : n;
     }
     return tr;
 }
+float reach(vec3 p, vec3 q, int most) {
+    float len = length(q - p), stop;
+    float tr = trace(p, (q - p) / len, len, most, stop);
+    return stop < len ? 0.0 : tr;
+}
+// a distance as a colour value: 2.5 % a step
+float farOf(float dist) { return clamp(log2(max(dist, 0.1) * 10.0) / 9.5, 0.0, 1.0); }
 // inside the lab or the pit it stands around
 float inLab(vec3 P) {
     vec3 lo = LAB_LO, hi = LAB_LO + vec3(LAB_SIZE);

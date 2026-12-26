@@ -1,55 +1,80 @@
 {
  "targets": {
-  "rig": {
-   "width": 64,
-   "height": 1
-  },
   "hdr": {},
-  "swap": {},
-  "n0": {
-   "width": 480,
-   "height": 270
+  "near": {
+   "width": 240,
+   "height": 135
   },
-  "n1": {
-   "width": 480,
-   "height": 270
+  "wide": {
+   "width": 80,
+   "height": 45
   },
-  "w0": {
-   "width": 120,
-   "height": 68
-  },
-  "w1": {
-   "width": 120,
-   "height": 68
+  "map": {
+   "width": 336,
+   "height": 112
   },
   "air": {
-   "width": 640,
-   "height": 360
+   "width": 480,
+   "height": 270
   },
-  "air2": {
-   "width": 640,
-   "height": 360
+  "rays": {
+   "width": 960,
+   "height": 540
   }
  },
  "passes": [
   {
-   "vertex_shader": "minecraft:core/screenquad",
-   "fragment_shader": "event_test:post/rig_grab",
+   "vertex_shader": "event_test:post/lab",
+   "fragment_shader": "event_test:post/lab_map",
    "inputs": [
     {
-     "sampler_name": "In",
+     "sampler_name": "Rig",
      "target": "minecraft:main"
+    },
+    {
+     "sampler_name": "Lab",
+     "location": "event_test:vfx/lab",
+     "width": 484,
+     "height": 90,
+     "bilinear": false
     }
    ],
-   "output": "rig"
+   "output": "map"
   },
   {
-   "vertex_shader": "event_test:post/rig",
+   "vertex_shader": "event_test:post/lab",
    "fragment_shader": "event_test:post/lab_air",
    "inputs": [
     {
      "sampler_name": "Rig",
-     "target": "rig"
+     "target": "minecraft:main"
+    },
+    {
+     "sampler_name": "Depth",
+     "target": "minecraft:main",
+     "use_depth_buffer": true
+    },
+    {
+     "sampler_name": "Lab",
+     "location": "event_test:vfx/lab",
+     "width": 484,
+     "height": 90,
+     "bilinear": false
+    },
+    {
+     "sampler_name": "Map",
+     "target": "map"
+    }
+   ],
+   "output": "air"
+  },
+  {
+   "vertex_shader": "event_test:post/lab",
+   "fragment_shader": "event_test:post/lab_rays",
+   "inputs": [
+    {
+     "sampler_name": "Rig",
+     "target": "minecraft:main"
     },
     {
      "sampler_name": "Depth",
@@ -64,73 +89,15 @@
      "bilinear": false
     }
    ],
-   "output": "air"
+   "output": "rays"
   },
   {
-   "vertex_shader": "event_test:post/rig",
-   "fragment_shader": "event_test:post/bloom_blur",
-   "inputs": [
-    {
-     "sampler_name": "Rig",
-     "target": "rig"
-    },
-    {
-     "sampler_name": "Hdr",
-     "target": "air"
-    }
-   ],
-   "output": "air2",
-   "uniforms": {
-    "Blur": [
-     {
-      "name": "Dir",
-      "type": "vec4",
-      "value": [
-       1.0,
-       0.0,
-       1.0,
-       0.0
-      ]
-     }
-    ]
-   }
-  },
-  {
-   "vertex_shader": "event_test:post/rig",
-   "fragment_shader": "event_test:post/bloom_blur",
-   "inputs": [
-    {
-     "sampler_name": "Rig",
-     "target": "rig"
-    },
-    {
-     "sampler_name": "Hdr",
-     "target": "air2"
-    }
-   ],
-   "output": "air",
-   "uniforms": {
-    "Blur": [
-     {
-      "name": "Dir",
-      "type": "vec4",
-      "value": [
-       0.0,
-       1.0,
-       1.0,
-       0.0
-      ]
-     }
-    ]
-   }
-  },
-  {
-   "vertex_shader": "event_test:post/rig",
+   "vertex_shader": "event_test:post/lab",
    "fragment_shader": "event_test:post/lab",
    "inputs": [
     {
      "sampler_name": "Rig",
-     "target": "rig"
+     "target": "minecraft:main"
     },
     {
      "sampler_name": "In",
@@ -146,23 +113,34 @@
      "location": "event_test:vfx/lab",
      "width": 484,
      "height": 90,
+     "bilinear": false
+    },
+    {
+     "sampler_name": "Crack",
+     "location": "event_test:vfx/crack",
+     "width": 256,
+     "height": 275,
      "bilinear": false
     },
     {
      "sampler_name": "Air",
      "target": "air",
      "bilinear": true
+    },
+    {
+     "sampler_name": "Rays",
+     "target": "rays"
     }
    ],
    "output": "hdr"
   },
   {
    "vertex_shader": "event_test:post/rig",
-   "fragment_shader": "event_test:post/bloom_down",
+   "fragment_shader": "event_test:post/glow_down",
    "inputs": [
     {
      "sampler_name": "Rig",
-     "target": "rig"
+     "target": "hdr"
     },
     {
      "sampler_name": "Hdr",
@@ -170,135 +148,31 @@
      "bilinear": true
     }
    ],
-   "output": "n0"
+   "output": "near"
   },
   {
    "vertex_shader": "event_test:post/rig",
-   "fragment_shader": "event_test:post/bloom_blur",
+   "fragment_shader": "event_test:post/glow_wide",
    "inputs": [
     {
      "sampler_name": "Rig",
-     "target": "rig"
+     "target": "hdr"
     },
     {
      "sampler_name": "Hdr",
-     "target": "n0"
+     "target": "near",
+     "bilinear": true
     }
    ],
-   "output": "n1",
-   "uniforms": {
-    "Blur": [
-     {
-      "name": "Dir",
-      "type": "vec4",
-      "value": [
-       1.0,
-       0.0,
-       3.2,
-       0.0
-      ]
-     }
-    ]
-   }
+   "output": "wide"
   },
   {
    "vertex_shader": "event_test:post/rig",
-   "fragment_shader": "event_test:post/bloom_blur",
+   "fragment_shader": "event_test:post/finish_end",
    "inputs": [
     {
      "sampler_name": "Rig",
-     "target": "rig"
-    },
-    {
-     "sampler_name": "Hdr",
-     "target": "n1"
-    }
-   ],
-   "output": "n0",
-   "uniforms": {
-    "Blur": [
-     {
-      "name": "Dir",
-      "type": "vec4",
-      "value": [
-       0.0,
-       1.0,
-       3.2,
-       0.0
-      ]
-     }
-    ]
-   }
-  },
-  {
-   "vertex_shader": "event_test:post/rig",
-   "fragment_shader": "event_test:post/bloom_blur",
-   "inputs": [
-    {
-     "sampler_name": "Rig",
-     "target": "rig"
-    },
-    {
-     "sampler_name": "Hdr",
-     "target": "n0"
-    }
-   ],
-   "output": "w0",
-   "uniforms": {
-    "Blur": [
-     {
-      "name": "Dir",
-      "type": "vec4",
-      "value": [
-       1.0,
-       0.0,
-       4.5,
-       0.0
-      ]
-     }
-    ]
-   }
-  },
-  {
-   "vertex_shader": "event_test:post/rig",
-   "fragment_shader": "event_test:post/bloom_blur",
-   "inputs": [
-    {
-     "sampler_name": "Rig",
-     "target": "rig"
-    },
-    {
-     "sampler_name": "Hdr",
-     "target": "w0"
-    }
-   ],
-   "output": "w1",
-   "uniforms": {
-    "Blur": [
-     {
-      "name": "Dir",
-      "type": "vec4",
-      "value": [
-       0.0,
-       1.0,
-       4.5,
-       0.0
-      ]
-     }
-    ]
-   }
-  },
-  {
-   "vertex_shader": "event_test:post/rig",
-   "fragment_shader": "event_test:post/finish_fx",
-   "inputs": [
-    {
-     "sampler_name": "Rig",
-     "target": "rig"
-    },
-    {
-     "sampler_name": "In",
-     "target": "minecraft:main"
+     "target": "hdr"
     },
     {
      "sampler_name": "Hdr",
@@ -306,16 +180,16 @@
     },
     {
      "sampler_name": "Near",
-     "target": "n0",
+     "target": "near",
      "bilinear": true
     },
     {
      "sampler_name": "Wide",
-     "target": "w1",
+     "target": "wide",
      "bilinear": true
     }
    ],
-   "output": "swap",
+   "output": "minecraft:main",
    "uniforms": {
     "Finish": [
      {
@@ -330,17 +204,6 @@
      }
     ]
    }
-  },
-  {
-   "vertex_shader": "minecraft:core/screenquad",
-   "fragment_shader": "event_test:post/copy_raw",
-   "inputs": [
-    {
-     "sampler_name": "In",
-     "target": "swap"
-    }
-   ],
-   "output": "minecraft:main"
   }
  ]
 }

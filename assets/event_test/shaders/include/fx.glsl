@@ -13,7 +13,9 @@ layout(std140) uniform SamplerInfo {
 
 layout(location = 0) in vec2 texCoord;
 layout(location = 1) flat in mat4 ivp;
+#ifndef RIG_LEAN
 layout(location = 5) flat in mat4 vp;
+#endif
 layout(location = 9) flat in vec4 cam;       // the eye, P = cam.xyz + rel
 layout(location = 10) flat in vec3 body;     // the player's camera without view bobbing
 layout(location = 0) out vec4 fragColor;
@@ -54,10 +56,12 @@ vec3 surface(sampler2D depth, vec2 uv) {
     vec4 q = ivp * vec4(uv * 2.0 - 1.0, RIG_Z(d), 1.0);
     return q.xyz / q.w;
 }
+#ifndef RIG_LEAN
 vec3 toScreen(vec3 rel) {
     vec4 q = vp * vec4(rel, 1.0);
     return vec3(q.xy / q.w * 0.5 + 0.5, q.w);
 }
+#endif
 
 // ---- noise
 float hash1(vec3 p) {

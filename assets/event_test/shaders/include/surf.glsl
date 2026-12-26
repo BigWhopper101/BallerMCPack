@@ -1,7 +1,9 @@
 #ifndef EVENT_TEST_SURF_GLSL
 #define EVENT_TEST_SURF_GLSL
 // What the depth buffer knows about the surface under a pixel.
+#ifndef NO_PICTURE       // a pass that only wants the depth: the game refuses a sampler without an input
 uniform sampler2D InSampler;
+#endif
 uniform sampler2D DepthSampler;
 
 struct Surf {
@@ -14,7 +16,7 @@ struct Surf {
 };
 
 Surf surfAt(vec2 uv) {
-    vec2 o = 1.0 / OutSize;
+    vec2 o = 1.0 / vec2(textureSize(DepthSampler, 0));
     Surf s;
     s.rel = surface(DepthSampler, uv);
     s.P = s.rel + cam.xyz;
