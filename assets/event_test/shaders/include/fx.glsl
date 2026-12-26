@@ -38,7 +38,7 @@ vec2 cue(int n) {
 float now() { return mod(GameTime * 24000.0, 6000.0); }
 
 // ---- geometry
-// depth buffer value -> clip z (cam.w tells which convention the backend uses)
+// depth buffer value -> clip z (cam.w: 1 = the game, 2 = Iris is installed)
 float RIG_Z(float d) { return cam.w > 1.5 ? d * 2.0 - 1.0 : d; }
 vec3 rayDir(vec2 uv) {
     vec4 q = ivp * vec4(uv * 2.0 - 1.0, 0.5, 1.0);
@@ -47,7 +47,8 @@ vec3 rayDir(vec2 uv) {
 // point under a pixel, relative to the eye; far away where there is only sky
 vec3 surface(sampler2D depth, vec2 uv) {
     float d = textureLod(depth, uv, 0.0).r;
-    if (d < 1e-6) {
+    // the sky is 0 in the game and 1 where Iris is installed: it turns depth round
+    if (cam.w > 1.5 ? d > 0.999999 : d < 1e-6) {
         return rayDir(uv) * 4000.0;
     }
     vec4 q = ivp * vec4(uv * 2.0 - 1.0, RIG_Z(d), 1.0);

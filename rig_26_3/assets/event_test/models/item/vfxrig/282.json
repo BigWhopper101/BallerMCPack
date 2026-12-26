@@ -1,0 +1,1 @@
+{"textures": {"t": "event_test:item/vfxrig", "particle": "event_test:item/vfxrig"}, "elements": [{"from": [0, 0, 8], "to": [16, 16, 8], "faces": {"south": {"uv": [13.125, 4.125, 13.375, 4.375], "texture": "#t"}}}]}
