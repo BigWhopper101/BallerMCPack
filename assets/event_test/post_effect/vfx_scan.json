@@ -1,0 +1,245 @@
+{
+ "targets": {
+  "rig": {
+   "width": 64,
+   "height": 1
+  },
+  "hdr": {},
+  "swap": {},
+  "n0": {
+   "width": 480,
+   "height": 270
+  },
+  "n1": {
+   "width": 480,
+   "height": 270
+  },
+  "w0": {
+   "width": 120,
+   "height": 68
+  },
+  "w1": {
+   "width": 120,
+   "height": 68
+  }
+ },
+ "passes": [
+  {
+   "vertex_shader": "minecraft:core/screenquad",
+   "fragment_shader": "event_test:post/rig_grab",
+   "inputs": [
+    {
+     "sampler_name": "In",
+     "target": "minecraft:main"
+    }
+   ],
+   "output": "rig"
+  },
+  {
+   "vertex_shader": "event_test:post/rig",
+   "fragment_shader": "event_test:post/scan",
+   "inputs": [
+    {
+     "sampler_name": "Rig",
+     "target": "rig"
+    },
+    {
+     "sampler_name": "In",
+     "target": "minecraft:main"
+    },
+    {
+     "sampler_name": "Depth",
+     "target": "minecraft:main",
+     "use_depth_buffer": true
+    }
+   ],
+   "output": "hdr"
+  },
+  {
+   "vertex_shader": "event_test:post/rig",
+   "fragment_shader": "event_test:post/bloom_down",
+   "inputs": [
+    {
+     "sampler_name": "Rig",
+     "target": "rig"
+    },
+    {
+     "sampler_name": "Hdr",
+     "target": "hdr",
+     "bilinear": true
+    }
+   ],
+   "output": "n0"
+  },
+  {
+   "vertex_shader": "event_test:post/rig",
+   "fragment_shader": "event_test:post/bloom_blur",
+   "inputs": [
+    {
+     "sampler_name": "Rig",
+     "target": "rig"
+    },
+    {
+     "sampler_name": "Hdr",
+     "target": "n0"
+    }
+   ],
+   "output": "n1",
+   "uniforms": {
+    "Blur": [
+     {
+      "name": "Dir",
+      "type": "vec4",
+      "value": [
+       1.0,
+       0.0,
+       3.2,
+       0.0
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "vertex_shader": "event_test:post/rig",
+   "fragment_shader": "event_test:post/bloom_blur",
+   "inputs": [
+    {
+     "sampler_name": "Rig",
+     "target": "rig"
+    },
+    {
+     "sampler_name": "Hdr",
+     "target": "n1"
+    }
+   ],
+   "output": "n0",
+   "uniforms": {
+    "Blur": [
+     {
+      "name": "Dir",
+      "type": "vec4",
+      "value": [
+       0.0,
+       1.0,
+       3.2,
+       0.0
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "vertex_shader": "event_test:post/rig",
+   "fragment_shader": "event_test:post/bloom_blur",
+   "inputs": [
+    {
+     "sampler_name": "Rig",
+     "target": "rig"
+    },
+    {
+     "sampler_name": "Hdr",
+     "target": "n0"
+    }
+   ],
+   "output": "w0",
+   "uniforms": {
+    "Blur": [
+     {
+      "name": "Dir",
+      "type": "vec4",
+      "value": [
+       1.0,
+       0.0,
+       4.5,
+       0.0
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "vertex_shader": "event_test:post/rig",
+   "fragment_shader": "event_test:post/bloom_blur",
+   "inputs": [
+    {
+     "sampler_name": "Rig",
+     "target": "rig"
+    },
+    {
+     "sampler_name": "Hdr",
+     "target": "w0"
+    }
+   ],
+   "output": "w1",
+   "uniforms": {
+    "Blur": [
+     {
+      "name": "Dir",
+      "type": "vec4",
+      "value": [
+       0.0,
+       1.0,
+       4.5,
+       0.0
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "vertex_shader": "event_test:post/rig",
+   "fragment_shader": "event_test:post/finish_fx",
+   "inputs": [
+    {
+     "sampler_name": "Rig",
+     "target": "rig"
+    },
+    {
+     "sampler_name": "In",
+     "target": "minecraft:main"
+    },
+    {
+     "sampler_name": "Hdr",
+     "target": "hdr"
+    },
+    {
+     "sampler_name": "Near",
+     "target": "n0",
+     "bilinear": true
+    },
+    {
+     "sampler_name": "Wide",
+     "target": "w1",
+     "bilinear": true
+    }
+   ],
+   "output": "swap",
+   "uniforms": {
+    "Finish": [
+     {
+      "name": "Bloom",
+      "type": "vec4",
+      "value": [
+       0.7,
+       0.7,
+       0.03,
+       0.35
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "vertex_shader": "minecraft:core/screenquad",
+   "fragment_shader": "event_test:post/copy_raw",
+   "inputs": [
+    {
+     "sampler_name": "In",
+     "target": "swap"
+    }
+   ],
+   "output": "minecraft:main"
+  }
+ ]
+}

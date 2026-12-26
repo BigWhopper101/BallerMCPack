@@ -1,0 +1,48 @@
+{
+ "targets": {
+  "rig": {
+   "width": 64,
+   "height": 1
+  },
+  "swap": {}
+ },
+ "passes": [
+  {
+   "vertex_shader": "minecraft:core/screenquad",
+   "fragment_shader": "event_test:post/rig_grab",
+   "inputs": [
+    {
+     "sampler_name": "In",
+     "target": "minecraft:main"
+    }
+   ],
+   "output": "rig"
+  },
+  {
+   "vertex_shader": "event_test:post/rig",
+   "fragment_shader": "event_test:post/rig_clean",
+   "inputs": [
+    {
+     "sampler_name": "Rig",
+     "target": "rig"
+    },
+    {
+     "sampler_name": "In",
+     "target": "minecraft:main"
+    }
+   ],
+   "output": "swap"
+  },
+  {
+   "vertex_shader": "minecraft:core/screenquad",
+   "fragment_shader": "event_test:post/copy_raw",
+   "inputs": [
+    {
+     "sampler_name": "In",
+     "target": "swap"
+    }
+   ],
+   "output": "minecraft:main"
+  }
+ ]
+}

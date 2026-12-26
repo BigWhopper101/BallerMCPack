@@ -2,7 +2,47 @@
   "pack": {
     "description": "BallerMC Pack",
     "pack_format": 46,
-    "min_format": [46, 0],
-    "max_format": [97, 1]
+    "min_format": [
+      46,
+      0
+    ],
+    "max_format": [
+      97,
+      1
+    ]
+  },
+  "overlays": {
+    "entries": [
+      {
+        "formats": [
+          46,
+          46
+        ],
+        "min_format": [
+          46,
+          0
+        ],
+        "max_format": [
+          46,
+          0
+        ],
+        "directory": "nothing"
+      },
+      {
+        "formats": [
+          97,
+          97
+        ],
+        "min_format": [
+          97,
+          0
+        ],
+        "max_format": [
+          97,
+          1
+        ],
+        "directory": "rig_26_3"
+      }
+    ]
   }
 }
