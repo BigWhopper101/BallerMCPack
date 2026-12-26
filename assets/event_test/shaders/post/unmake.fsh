@@ -48,7 +48,7 @@ void main() {
     vec2 keep = cue(6);
     if (keep.x > NEVER) {
         // an island under your feet, ragged at the rim, hanging down in the middle
-        vec3 f = cell + 0.5 - cam.xyz + vec3(0.0, 1.62, 0.0);
+        vec3 f = cell + 0.5 - body + vec3(0.0, 1.62, 0.0);
         float go6 = keep.y > 510.0 ? 0.0 : keep.y;
         float r = length(f.xz) + max(-f.y, 0.0) * 0.55 + max(f.y, 0.0) * 9.0 + h * 1.6;
         float hold = keep.y > 510.0 ? 3.5 - keep.x * 0.12 : go6;

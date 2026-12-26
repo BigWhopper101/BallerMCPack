@@ -14,7 +14,8 @@ layout(std140) uniform SamplerInfo {
 layout(location = 0) in vec2 texCoord;
 layout(location = 1) flat in mat4 ivp;
 layout(location = 5) flat in mat4 vp;
-layout(location = 9) flat in vec4 cam;
+layout(location = 9) flat in vec4 cam;       // the eye, P = cam.xyz + rel
+layout(location = 10) flat in vec3 body;     // the player's camera without view bobbing
 layout(location = 0) out vec4 fragColor;
 
 const float PI = 3.14159265;
@@ -43,7 +44,7 @@ vec3 rayDir(vec2 uv) {
     vec4 q = ivp * vec4(uv * 2.0 - 1.0, 0.5, 1.0);
     return normalize(q.xyz / q.w);
 }
-// point under a pixel, relative to the camera; far away where there is only sky
+// point under a pixel, relative to the eye; far away where there is only sky
 vec3 surface(sampler2D depth, vec2 uv) {
     float d = textureLod(depth, uv, 0.0).r;
     if (d < 1e-6) {
