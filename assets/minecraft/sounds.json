@@ -221,12 +221,7 @@
     "sounds": [
       {
         "attenuation_distance": 48,
-        "name": "custom/incident_arm_charge_1",
-        "stream": false
-      },
-      {
-        "attenuation_distance": 48,
-        "name": "custom/incident_arm_charge_2",
+        "name": "custom/incident_arm_charge",
         "stream": false
       }
     ]
@@ -296,12 +291,7 @@
     "sounds": [
       {
         "attenuation_distance": 48,
-        "name": "custom/incident_arm_off_1",
-        "stream": false
-      },
-      {
-        "attenuation_distance": 48,
-        "name": "custom/incident_arm_off_2",
+        "name": "custom/incident_arm_off",
         "stream": false
       }
     ]
@@ -502,6 +492,16 @@
       {
         "attenuation_distance": 22,
         "name": "custom/incident_limiter_loop",
+        "stream": false
+      }
+    ]
+  },
+  "bmc.incident.limiter_slide": {
+    "category": "master",
+    "sounds": [
+      {
+        "attenuation_distance": 32,
+        "name": "custom/incident_limiter_slide",
         "stream": false
       }
     ]
