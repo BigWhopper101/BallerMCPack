@@ -216,6 +216,21 @@
       }
     ]
   },
+  "bmc.incident.arm_charge": {
+    "category": "master",
+    "sounds": [
+      {
+        "attenuation_distance": 48,
+        "name": "custom/incident_arm_charge_1",
+        "stream": false
+      },
+      {
+        "attenuation_distance": 48,
+        "name": "custom/incident_arm_charge_2",
+        "stream": false
+      }
+    ]
+  },
   "bmc.incident.arm_loop.1.a": {
     "category": "master",
     "sounds": [
@@ -272,6 +287,31 @@
       {
         "attenuation_distance": 34,
         "name": "custom/incident_arm_loop_2",
+        "stream": false
+      }
+    ]
+  },
+  "bmc.incident.arm_off": {
+    "category": "master",
+    "sounds": [
+      {
+        "attenuation_distance": 48,
+        "name": "custom/incident_arm_off_1",
+        "stream": false
+      },
+      {
+        "attenuation_distance": 48,
+        "name": "custom/incident_arm_off_2",
+        "stream": false
+      }
+    ]
+  },
+  "bmc.incident.arm_strike": {
+    "category": "master",
+    "sounds": [
+      {
+        "attenuation_distance": 56,
+        "name": "custom/incident_arm_strike",
         "stream": false
       }
     ]
@@ -396,6 +436,16 @@
       }
     ]
   },
+  "bmc.incident.hatch": {
+    "category": "master",
+    "sounds": [
+      {
+        "attenuation_distance": 32,
+        "name": "custom/incident_hatch",
+        "stream": false
+      }
+    ]
+  },
   "bmc.incident.lever_step": {
     "category": "master",
     "sounds": [
@@ -412,6 +462,56 @@
       {
         "attenuation_distance": 36,
         "name": "custom/incident_limiter_lock",
+        "stream": false
+      }
+    ]
+  },
+  "bmc.incident.limiter_loop.a": {
+    "category": "master",
+    "sounds": [
+      {
+        "attenuation_distance": 22,
+        "name": "custom/incident_limiter_loop",
+        "stream": false
+      }
+    ]
+  },
+  "bmc.incident.limiter_loop.b": {
+    "category": "master",
+    "sounds": [
+      {
+        "attenuation_distance": 22,
+        "name": "custom/incident_limiter_loop",
+        "stream": false
+      }
+    ]
+  },
+  "bmc.incident.limiter_loop.c": {
+    "category": "master",
+    "sounds": [
+      {
+        "attenuation_distance": 22,
+        "name": "custom/incident_limiter_loop",
+        "stream": false
+      }
+    ]
+  },
+  "bmc.incident.limiter_loop.d": {
+    "category": "master",
+    "sounds": [
+      {
+        "attenuation_distance": 22,
+        "name": "custom/incident_limiter_loop",
+        "stream": false
+      }
+    ]
+  },
+  "bmc.incident.pipe_burst": {
+    "category": "master",
+    "sounds": [
+      {
+        "attenuation_distance": 64,
+        "name": "custom/incident_pipe_burst",
         "stream": false
       }
     ]
