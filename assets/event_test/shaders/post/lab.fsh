@@ -5,7 +5,6 @@
 #include <event_test:lab.glsl>
 uniform sampler2D InSampler;
 uniform sampler2D DepthSampler;
-uniform sampler2D AirSampler;
 uniform sampler2D RaysSampler;
 uniform sampler2D CrackSampler;
 
@@ -50,6 +49,14 @@ vec3 stone(vec3 rd, out float t) {
     return vec3(0.0);
 }
 
+// what the panes leave of a crack: hard edges, the bars are drawn in the picture anyway
+float seen(vec3 rd, float far) {
+    float stop, left = trace(cam.xyz, rd, far, 40, 0.0, 0.0, stop);
+    return stop < far ? 0.0 : left;
+}
+
+vec3 dust(vec2 p) { return unpack(texture(RaysSampler, (clamp(p, vec2(0.5), DUST - 0.5) + vec2(0.0, SMALL.y)) / (SMALL + vec2(0.0, DUST.y)))); }
+
 void main() {
     ivec2 px = ivec2(gl_FragCoord.xy);
     vec3 scene = texelFetch(InSampler, px, 0).rgb;
@@ -62,37 +69,47 @@ void main() {
         return;
     }
     vec3 rel = surface(DepthSampler, texCoord), c = scene;
-    float dist = length(rel), own = farOf(dist);
-    // blend the four small pixels (lab_rays.fsh) round this one that are as far away as it is
-    ivec2 most = textureSize(RaysSampler, 0) - 1;
-    vec2 f = texCoord * vec2(most + 1) - 0.5;
-    ivec2 h = ivec2(floor(f));
-    f -= vec2(h);
-    float light = 0.0, sum = 0.0, best = 9.0, what = 0.0;
+    vec3 P = cam.xyz + rel;
+    float dist = length(rel), r = length(P.xz), exact = 1.0 / (0.6 + dist * 0.3);       // planeOf steps, an eighth of a pixel
+    // blend the four small pixels (lab_rays.fsh) round this one that lie on the same surface
+    ivec2 most = ivec2(SMALL) - 1;
+    ivec2 h = ivec2(floor(texCoord * vec2(most + 1) - 0.5));
+    vec2 step1 = vec2(textureSize(DepthSampler, 0)) / vec2(most + 1);
+    vec3 mine = planeOf(P);
+    float light = 0.0, sum = 0.0, best = -1.0;
+    int what = 0;
     for (int i = 0; i < 4; i++) {
-        ivec2 o = ivec2(i & 1, i >> 1);
-        vec4 a = texelFetch(RaysSampler, clamp(h + o, ivec2(0), most), 0);
-        vec2 w2 = mix(1.0 - f, f, vec2(o));
-        float off = abs(a.b - own), w = w2.x * w2.y * smoothstep(0.020, 0.008, off) + 1e-4 / (0.001 + off);
+        ivec2 o = clamp(h + ivec2(i & 1, i >> 1), ivec2(0), most);
+        vec4 a = texelFetch(RaysSampler, o, 0);
+        // from the real pixel that one looked at, which is not its own middle
+        vec2 w2 = max(1.0 - abs(gl_FragCoord.xy - floor((vec2(o) + 0.5) * step1) - 0.5) / max(step1, 1.0), 0.0);
+        int id = int(a.a * 255.0 + 0.5), is = id & 7;
+        float off = 0.0;
+        if (is == 0 || is == 4) {
+            off = (is == 4) == (r < 7.2) ? 0.0 : 1e3;
+        } else if (is < 4) {
+            off = (is == 1 ? mine.x : is == 2 ? mine.y : mine.z) - float((id >> 3) + int(a.b * 255.0 + 0.5) * 32);
+            off = min(abs(off), 8192.0 - abs(off)) * exact;
+        }
+        float w = (w2.x * w2.y + 0.002) / (1.0 + off * off);
         light += (a.r + a.g / 255.0) * 32.0 * w;
         sum += w;
-        if (off - w2.x * w2.y * 0.004 < best) {
-            best = off - w2.x * w2.y * 0.004;
-            what = a.a;
+        if (w > best) {
+            best = w;
+            what = is;
         }
     }
     light /= sum;
-    if (what > 0.1) {
+    if (what > 0) {
         // the lamps go down; the crystal and what is behind the glass stay dim
-        c = scene * mix(labA.y, 1.0, what > 0.5 ? 0.10 : 0.0);
+        c = scene * mix(labA.y, 1.0, what > 3 ? 0.10 : 0.0);
         float y = luma(scene);
         // the lamps' warm tint goes with the lamps; the grain of the block stays
-        c += light * (what > 0.5 ? mix(vec3(y), scene, 0.55)
+        c += light * (what > 3 ? mix(vec3(y), scene, 0.55)
                                  : RAY * mix(vec3(1.0), scene / max(y, 0.05), 0.40) * mix(0.05, 0.50, clamp(pow(y, 0.8) * 1.15, 0.0, 1.0)));
     }
     // the cracks themselves: on the crystal's own pixels, in plain view or behind a pane
-    vec3 P = cam.xyz + rel, rd = rel / dist;
-    float r = length(P.xz);
+    vec3 rd = rel / dist;
     bool plain = r < 7.2, pane = r > 9.3 && r < 10.75;
     if ((plain || pane) && P.y > -13.0 && P.y < 3.0) {
         bool near = false;
@@ -105,13 +122,11 @@ void main() {
         vec3 m = near ? stone(rd, t) : vec3(0.0);
         if (m.x + m.y > 0.0 && (pane ? t > dist : abs(t - dist) < 0.8)) {
             c *= 1.0 - (pane ? 0.0 : 0.65) * m.y;
-            c += mix(vec3(0.45, 0.20, 0.55), RAY, m.x) * m.x * crackPos[int(m.z)].w * 4.0 * (pane ? reach(cam.xyz, cam.xyz + rd * t, 40) : 1.0);
+            c += mix(vec3(0.45, 0.20, 0.55), RAY, m.x) * m.x * crackPos[int(m.z)].w * 4.0 * (pane ? seen(rd, t) : 1.0);
         }
     }
-    // the dust is small and grainy: five taps smooth it
-    vec2 a = 1.9 / vec2(textureSize(AirSampler, 0));
-    c += unpack(texture(AirSampler, texCoord)) * 0.28;
-    c += (unpack(texture(AirSampler, texCoord + a * vec2(0.4, 1.0))) + unpack(texture(AirSampler, texCoord + a * vec2(-1.0, 0.4)))
-        + unpack(texture(AirSampler, texCoord + a * vec2(-0.4, -1.0))) + unpack(texture(AirSampler, texCoord + a * vec2(1.0, -0.4)))) * 0.18;
+    // the dust is small and grainy: these five taps cancel its 4 x 4 pattern
+    vec2 a = texCoord * DUST;
+    c += (dust(a) + dust(a + vec2(1.62, 0.78)) + dust(a + vec2(-0.78, 1.62)) + dust(a - vec2(1.62, 0.78)) + dust(a - vec2(-0.78, 1.62))) * 0.20;
     fragColor = pack(mix(scene, c, labA.x));
 }

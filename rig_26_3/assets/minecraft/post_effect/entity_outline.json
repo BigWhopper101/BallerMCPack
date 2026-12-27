@@ -1,66 +1,11 @@
 {
  "targets": {
-  "swap": {},
-  "bmc_row": {
-   "width": 64,
-   "height": 1
-  }
+  "swap": {}
  },
  "passes": [
   {
    "vertex_shader": "minecraft:core/screenquad",
-   "fragment_shader": "event_test:post/rig_pack",
-   "inputs": [
-    {
-     "sampler_name": "In",
-     "target": "minecraft:entity_outline"
-    }
-   ],
-   "output": "bmc_row"
-  },
-  {
-   "vertex_shader": "minecraft:core/screenquad",
-   "fragment_shader": "minecraft:post/entity_sobel",
-   "inputs": [
-    {
-     "sampler_name": "In",
-     "target": "minecraft:entity_outline"
-    }
-   ],
-   "output": "swap"
-  },
-  {
-   "vertex_shader": "minecraft:core/screenquad",
-   "fragment_shader": "minecraft:post/entity_outline_box_blur",
-   "inputs": [
-    {
-     "sampler_name": "In",
-     "target": "swap",
-     "bilinear": true
-    }
-   ],
-   "output": "minecraft:entity_outline",
-   "uniforms": {
-    "BlurConfig": [
-     {
-      "name": "BlurDir",
-      "type": "vec2",
-      "value": [
-       1.0,
-       0.0
-      ]
-     },
-     {
-      "name": "Radius",
-      "type": "float",
-      "value": 2.0
-     }
-    ]
-   }
-  },
-  {
-   "vertex_shader": "minecraft:core/screenquad",
-   "fragment_shader": "minecraft:post/entity_outline_box_blur",
+   "fragment_shader": "event_test:post/outline_a",
    "inputs": [
     {
      "sampler_name": "In",
@@ -68,36 +13,16 @@
      "bilinear": true
     }
    ],
-   "output": "swap",
-   "uniforms": {
-    "BlurConfig": [
-     {
-      "name": "BlurDir",
-      "type": "vec2",
-      "value": [
-       0.0,
-       1.0
-      ]
-     },
-     {
-      "name": "Radius",
-      "type": "float",
-      "value": 2.0
-     }
-    ]
-   }
+   "output": "swap"
   },
   {
    "vertex_shader": "minecraft:core/screenquad",
-   "fragment_shader": "event_test:post/rig_put",
+   "fragment_shader": "event_test:post/outline_b",
    "inputs": [
     {
      "sampler_name": "In",
-     "target": "swap"
-    },
-    {
-     "sampler_name": "Row",
-     "target": "bmc_row"
+     "target": "swap",
+     "bilinear": true
     }
    ],
    "output": "minecraft:entity_outline"

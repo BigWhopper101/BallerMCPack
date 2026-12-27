@@ -14,10 +14,10 @@ void main() {
     vec2 q = (vec2(mod(gl_FragCoord.x, MAP), gl_FragCoord.y) / MAP * 2.0 - 1.0) * MAP_WIDE;
     Crack c = crackAt(k);
     vec3 d = normalize(c.outward + c.along * q.x + vec3(0.0, q.y, 0.0));
-    float g = gap(c, d, 0.02), stop;
+    float g = gap(c, d), stop;
     if (g < 0.08) {
         return;
     }
-    float tr = trace(c.at, d, 38.0, 40, stop);
+    float tr = trace(c.at, d, 38.0, 40, 0.0, 0.0, stop);
     fragColor = vec4(g, tr, stop / 40.0, 1.0);
 }

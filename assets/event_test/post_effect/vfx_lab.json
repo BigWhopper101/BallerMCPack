@@ -13,13 +13,9 @@
    "width": 336,
    "height": 112
   },
-  "air": {
-   "width": 480,
-   "height": 270
-  },
   "rays": {
-   "width": 960,
-   "height": 540
+   "width": 1280,
+   "height": 990
   }
  },
  "passes": [
@@ -35,38 +31,11 @@
      "sampler_name": "Lab",
      "location": "event_test:vfx/lab",
      "width": 484,
-     "height": 90,
+     "height": 135,
      "bilinear": false
     }
    ],
    "output": "map"
-  },
-  {
-   "vertex_shader": "event_test:post/lab",
-   "fragment_shader": "event_test:post/lab_air",
-   "inputs": [
-    {
-     "sampler_name": "Rig",
-     "target": "minecraft:main"
-    },
-    {
-     "sampler_name": "Depth",
-     "target": "minecraft:main",
-     "use_depth_buffer": true
-    },
-    {
-     "sampler_name": "Lab",
-     "location": "event_test:vfx/lab",
-     "width": 484,
-     "height": 90,
-     "bilinear": false
-    },
-    {
-     "sampler_name": "Map",
-     "target": "map"
-    }
-   ],
-   "output": "air"
   },
   {
    "vertex_shader": "event_test:post/lab",
@@ -85,8 +54,12 @@
      "sampler_name": "Lab",
      "location": "event_test:vfx/lab",
      "width": 484,
-     "height": 90,
+     "height": 135,
      "bilinear": false
+    },
+    {
+     "sampler_name": "Map",
+     "target": "map"
     }
    ],
    "output": "rays"
@@ -112,7 +85,7 @@
      "sampler_name": "Lab",
      "location": "event_test:vfx/lab",
      "width": 484,
-     "height": 90,
+     "height": 135,
      "bilinear": false
     },
     {
@@ -123,13 +96,9 @@
      "bilinear": false
     },
     {
-     "sampler_name": "Air",
-     "target": "air",
-     "bilinear": true
-    },
-    {
      "sampler_name": "Rays",
-     "target": "rays"
+     "target": "rays",
+     "bilinear": true
     }
    ],
    "output": "hdr"
