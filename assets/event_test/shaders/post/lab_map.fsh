@@ -14,7 +14,7 @@ void main() {
     vec2 q = (vec2(mod(gl_FragCoord.x, MAP), gl_FragCoord.y) / MAP * 2.0 - 1.0) * MAP_WIDE;
     Crack c = crackAt(k);
     vec3 d = normalize(c.outward + c.along * q.x + vec3(0.0, q.y, 0.0));
-    float g = gap(c, d), stop;
+    float g = gap(c, d, 0.04), stop;
     if (g < 0.08) {
         return;
     }

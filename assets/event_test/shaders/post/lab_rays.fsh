@@ -112,7 +112,7 @@ void main() {
             sum += q.power * 2.6 * exp(-l * 0.7);        // the stone round the crack is lit through
             continue;
         }
-        float soft = max(px, length(cross(far, d)) / l), g = lam > 0.0 ? gap(q, d / l) : 0.0;
+        float soft = max(px, length(cross(far, d)) / l), g = lam > 0.0 ? gap(q, d / l, soft / l) : 0.0;
         if (g > 0.0) {
             sum += q.power * g * (0.25 + 0.75 * lam) * reach(at, q.at, 40, soft) * 12.0 / (1.0 + l * 0.10 + l * l * 0.009);
         }

@@ -22,6 +22,10 @@ const float MAP = 112.0, MAP_WIDE = 2.3;            // what a crack sees, as a p
 
 const vec2 SMALL = vec2(1280.0, 720.0), DUST = vec2(480.0, 270.0);     // the two parts of the picture lab_rays.fsh draws, dust on top
 
+// how soft the shadows are: things in the room (a block of distance widens the edge by
+// this much), the rim of the crack, the splinters in it (both on a plane one block away)
+const float SOFT = 0.006, RIM = 0.045, SPLINTER = 0.025;
+
 struct Crack { vec3 at; vec3 outward; vec3 along; float power; float seed; };
 Crack crackAt(int i) {
     Crack c;
@@ -39,20 +43,21 @@ float wander(float x, float a, float b) {
 }
 // what the edges of the crack let through towards a direction: a jagged gap
 // with splinters of stone standing in it. They are right at the light, so what
-// they throw has the softest edges of all
-float gap(Crack c, vec3 d) {
+// they throw has the softest edges of all. least = never sharper than this (a pixel)
+float gap(Crack c, vec3 d, float least) {
     float o = dot(d, c.outward);
     if (o < 0.05) {
         return 0.0;
     }
     vec2 q = vec2(dot(d, c.along), d.y) / o;             // on a plane one block in front of the crack
     float left = 1.55 + 0.9 * (wander(q.y * 5.0 + c.seed, c.seed, 1.0) - 0.5), right = 1.45 + 0.9 * (wander(q.y * 5.0 + c.seed, c.seed, 2.0) - 0.5);
-    float m = smoothstep(-0.10, 0.10, q.x + left) * smoothstep(-0.10, 0.10, right - q.x);
+    float rim = max(RIM, least), thin = max(SPLINTER, least);
+    float m = smoothstep(-rim, rim, q.x + left) * smoothstep(-rim, rim, right - q.x);
     for (int i = 0; i < 3; i++) {
         vec3 h = hash3(vec3(float(i), c.seed, 4.0));
         float lean = (h.x - 0.5) * 1.1, mid = (float(i) - 1.0) * 0.85 + (h.y - 0.5) * 0.4;
         float wide = 0.05 + 0.11 * h.z + 0.05 * (wander(q.y * 3.0, float(i), c.seed) - 0.5);
-        m *= smoothstep(-0.05, 0.05, abs(q.x - mid - lean * q.y) - wide) * 0.93 + 0.07;
+        m *= smoothstep(-thin, thin, abs(q.x - mid - lean * q.y) - wide) * 0.93 + 0.07;
     }
     return m;
 }
@@ -155,7 +160,7 @@ float trace(vec3 p, vec3 d, float len, int most, float near, float soft, out flo
 // px = how wide a pixel is where p is
 float reach(vec3 p, vec3 q, int most, float px) {
     float len = length(q - p), stop;
-    return trace(p, (q - p) / len, len, most, px, 0.012, stop);
+    return trace(p, (q - p) / len, len, most, px, SOFT, stop);
 }
 // which plane a small pixel lies on (lab_rays.fsh): where it cuts its axis, 4 blocks
 // are the whole range, 1/2048 block a step
