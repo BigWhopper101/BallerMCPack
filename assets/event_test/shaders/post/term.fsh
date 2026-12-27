@@ -169,7 +169,7 @@ void main() {
             float y = (u.y - lines * 0.5) / tall + lines * 0.5, tap = 1.0 / (k * tall);
             if (tall > 0.004 && y > 0.0 && y < lines) {
                 float v = 0.0, lit = clamp((0.667 - fract(y)) * k * tall + 0.5, 0.0, 1.0);
-                lit = mix(0.667, lit, smoothstep(0.86, 0.985, tall));     // the lines run together
+                lit = mix(lit, 0.667, clamp(off * 2.0, 0.0, 1.0));      // stretched lines would beat with the pixels
                 for (int i = 0; i < 10; i++) {
                     v += light(u.x, floor(y + tap * ((float(i) + 0.5) / 10.0 - 0.5)), 1.0 / k, When.z, top, cur) / 10.0;
                 }
