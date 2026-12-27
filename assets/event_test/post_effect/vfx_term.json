@@ -1,0 +1,107 @@
+{
+ "targets": {
+  "swap": {},
+  "rig": {
+   "width": 64,
+   "height": 1
+  },
+  "kept": {
+   "width": 64,
+   "height": 1,
+   "persistent": true
+  }
+ },
+ "passes": [
+  {
+   "vertex_shader": "minecraft:core/screenquad",
+   "fragment_shader": "event_test:post/rig_hold",
+   "inputs": [
+    {
+     "sampler_name": "In",
+     "target": "minecraft:main"
+    },
+    {
+     "sampler_name": "Old",
+     "target": "kept"
+    }
+   ],
+   "output": "rig"
+  },
+  {
+   "vertex_shader": "minecraft:core/screenquad",
+   "fragment_shader": "event_test:post/copy_raw",
+   "inputs": [
+    {
+     "sampler_name": "In",
+     "target": "rig"
+    }
+   ],
+   "output": "kept"
+  },
+  {
+   "vertex_shader": "event_test:post/rig",
+   "fragment_shader": "event_test:post/term",
+   "inputs": [
+    {
+     "sampler_name": "Rig",
+     "target": "rig"
+    },
+    {
+     "sampler_name": "In",
+     "target": "minecraft:main",
+     "bilinear": true
+    },
+    {
+     "sampler_name": "Data",
+     "location": "event_test:vfx/term",
+     "width": 64,
+     "height": 160,
+     "bilinear": false
+    },
+    {
+     "sampler_name": "Logo",
+     "location": "event_test:vfx/term_logo",
+     "width": 768,
+     "height": 64,
+     "bilinear": true
+    }
+   ],
+   "output": "swap",
+   "uniforms": {
+    "Show": [
+     {
+      "name": "When",
+      "type": "vec4",
+      "value": [
+       34.0,
+       52.0,
+       556.0,
+       590.0
+      ]
+     },
+     {
+      "name": "Last",
+      "type": "vec4",
+      "value": [
+       630.0,
+       7.0,
+       0.0,
+       0.0
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "vertex_shader": "minecraft:core/screenquad",
+   "fragment_shader": "event_test:post/copy_raw",
+   "inputs": [
+    {
+     "sampler_name": "In",
+     "target": "swap"
+    }
+   ],
+   "output": "minecraft:main"
+  }
+ ]
+}
