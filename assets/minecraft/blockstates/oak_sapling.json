@@ -1,0 +1,99 @@
+{
+  "variants": {
+    "stage=0": {
+      "model": "minecraft:block/oak_sapling"
+    },
+    "stage=1": [
+      {
+        "model": "minecraft:block/crops/corn_stage0_0"
+      },
+      {
+        "model": "minecraft:block/crops/corn_stage0_0",
+        "y": 90
+      },
+      {
+        "model": "minecraft:block/crops/corn_stage0_0",
+        "y": 180
+      },
+      {
+        "model": "minecraft:block/crops/corn_stage0_0",
+        "y": 270
+      },
+      {
+        "model": "minecraft:block/crops/corn_stage0_1"
+      },
+      {
+        "model": "minecraft:block/crops/corn_stage0_1",
+        "y": 90
+      },
+      {
+        "model": "minecraft:block/crops/corn_stage0_1",
+        "y": 180
+      },
+      {
+        "model": "minecraft:block/crops/corn_stage0_1",
+        "y": 270
+      },
+      {
+        "model": "minecraft:block/crops/corn_stage0_2"
+      },
+      {
+        "model": "minecraft:block/crops/corn_stage0_2",
+        "y": 90
+      },
+      {
+        "model": "minecraft:block/crops/corn_stage0_2",
+        "y": 180
+      },
+      {
+        "model": "minecraft:block/crops/corn_stage0_2",
+        "y": 270
+      },
+      {
+        "model": "minecraft:block/crops/corn_stage0_3"
+      },
+      {
+        "model": "minecraft:block/crops/corn_stage0_3",
+        "y": 90
+      },
+      {
+        "model": "minecraft:block/crops/corn_stage0_3",
+        "y": 180
+      },
+      {
+        "model": "minecraft:block/crops/corn_stage0_3",
+        "y": 270
+      },
+      {
+        "model": "minecraft:block/crops/corn_stage0_4"
+      },
+      {
+        "model": "minecraft:block/crops/corn_stage0_4",
+        "y": 90
+      },
+      {
+        "model": "minecraft:block/crops/corn_stage0_4",
+        "y": 180
+      },
+      {
+        "model": "minecraft:block/crops/corn_stage0_4",
+        "y": 270
+      },
+      {
+        "model": "minecraft:block/crops/corn_stage0_5"
+      },
+      {
+        "model": "minecraft:block/crops/corn_stage0_5",
+        "y": 90
+      },
+      {
+        "model": "minecraft:block/crops/corn_stage0_5",
+        "y": 180
+      },
+      {
+        "model": "minecraft:block/crops/corn_stage0_5",
+        "y": 270
+      }
+    ]
+  }
+}

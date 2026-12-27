@@ -1,122 +1,196 @@
 {
   "variants": {
-    "attached=false,east=false,north=false,south=false,west=false,disarmed=false": {
-      "model": "minecraft:block/tripwire_ns"
+    "age=0": {
+      "model": "minecraft:block/sugar_cane"
     },
-    "attached=false,east=false,north=false,south=false,west=true,disarmed=false": {
-      "model": "minecraft:block/tripwire_n",
-      "y": 270
+    "age=1": [
+      {
+        "model": "minecraft:block/crops/corn_stage2_0"
+      },
+      {
+        "model": "minecraft:block/crops/corn_stage2_0",
+        "y": 90
+      },
+      {
+        "model": "minecraft:block/crops/corn_stage2_0",
+        "y": 180
+      },
+      {
+        "model": "minecraft:block/crops/corn_stage2_0",
+        "y": 270
+      },
+      {
+        "model": "minecraft:block/crops/corn_stage2_1"
+      },
+      {
+        "model": "minecraft:block/crops/corn_stage2_1",
+        "y": 90
+      },
+      {
+        "model": "minecraft:block/crops/corn_stage2_1",
+        "y": 180
+      },
+      {
+        "model": "minecraft:block/crops/corn_stage2_1",
+        "y": 270
+      },
+      {
+        "model": "minecraft:block/crops/corn_stage2_2"
+      },
+      {
+        "model": "minecraft:block/crops/corn_stage2_2",
+        "y": 90
+      },
+      {
+        "model": "minecraft:block/crops/corn_stage2_2",
+        "y": 180
+      },
+      {
+        "model": "minecraft:block/crops/corn_stage2_2",
+        "y": 270
+      },
+      {
+        "model": "minecraft:block/crops/corn_stage2_3"
+      },
+      {
+        "model": "minecraft:block/crops/corn_stage2_3",
+        "y": 90
+      },
+      {
+        "model": "minecraft:block/crops/corn_stage2_3",
+        "y": 180
+      },
+      {
+        "model": "minecraft:block/crops/corn_stage2_3",
+        "y": 270
+      },
+      {
+        "model": "minecraft:block/crops/corn_stage2_4"
+      },
+      {
+        "model": "minecraft:block/crops/corn_stage2_4",
+        "y": 90
+      },
+      {
+        "model": "minecraft:block/crops/corn_stage2_4",
+        "y": 180
+      },
+      {
+        "model": "minecraft:block/crops/corn_stage2_4",
+        "y": 270
+      },
+      {
+        "model": "minecraft:block/crops/corn_stage2_5"
+      },
+      {
+        "model": "minecraft:block/crops/corn_stage2_5",
+        "y": 90
+      },
+      {
+        "model": "minecraft:block/crops/corn_stage2_5",
+        "y": 180
+      },
+      {
+        "model": "minecraft:block/crops/corn_stage2_5",
+        "y": 270
+      }
+    ],
+    "age=2": [
+      {
+        "model": "minecraft:block/crops/corn_stage3_0"
+      },
+      {
+        "model": "minecraft:block/crops/corn_stage3_0",
+        "y": 90
+      },
+      {
+        "model": "minecraft:block/crops/corn_stage3_0",
+        "y": 180
+      },
+      {
+        "model": "minecraft:block/crops/corn_stage3_0",
+        "y": 270
+      },
+      {
+        "model": "minecraft:block/crops/corn_stage3_1"
+      },
+      {
+        "model": "minecraft:block/crops/corn_stage3_1",
+        "y": 90
+      },
+      {
+        "model": "minecraft:block/crops/corn_stage3_1",
+        "y": 180
+      },
+      {
+        "model": "minecraft:block/crops/corn_stage3_1",
+        "y": 270
+      },
+      {
+        "model": "minecraft:block/crops/corn_stage3_2"
+      },
+      {
+        "model": "minecraft:block/crops/corn_stage3_2",
+        "y": 90
+      },
+      {
+        "model": "minecraft:block/crops/corn_stage3_2",
+        "y": 180
+      },
+      {
+        "model": "minecraft:block/crops/corn_stage3_2",
+        "y": 270
+      },
+      {
+        "model": "minecraft:block/crops/corn_stage3_3"
+      },
+      {
+        "model": "minecraft:block/crops/corn_stage3_3",
+        "y": 90
+      },
+      {
+        "model": "minecraft:block/crops/corn_stage3_3",
+        "y": 180
+      },
+      {
+        "model": "minecraft:block/crops/corn_stage3_3",
+        "y": 270
+      },
+      {
+        "model": "minecraft:block/crops/corn_stage3_4"
+      },
+      {
+        "model": "minecraft:block/crops/corn_stage3_4",
+        "y": 90
+      },
+      {
+        "model": "minecraft:block/crops/corn_stage3_4",
+        "y": 180
+      },
+      {
+        "model": "minecraft:block/crops/corn_stage3_4",
+        "y": 270
+      },
+      {
+        "model": "minecraft:block/crops/corn_stage3_5"
+      },
+      {
+        "model": "minecraft:block/crops/corn_stage3_5",
+        "y": 90
+      },
+      {
+        "model": "minecraft:block/crops/corn_stage3_5",
+        "y": 180
+      },
+      {
+        "model": "minecraft:block/crops/corn_stage3_5",
+        "y": 270
+      }
+    ],
+    "age=3": {
+      "model": "minecraft:block/crops/corn_upper"
     },
-    "attached=false,east=false,north=false,south=true,west=false,disarmed=false": {
-      "model": "minecraft:block/tripwire_n",
-      "y": 180
-    },
-    "attached=false,east=false,north=false,south=true,west=true,disarmed=false": {
-      "model": "minecraft:block/tripwire_ne",
-      "y": 180
-    },
-    "attached=false,east=false,north=true,south=false,west=false,disarmed=false": {
-      "model": "minecraft:block/tripwire_n"
-    },
-    "attached=false,east=false,north=true,south=false,west=true,disarmed=false": {
-      "model": "minecraft:block/tripwire_ne",
-      "y": 270
-    },
-    "attached=false,east=false,north=true,south=true,west=false,disarmed=false": {
-      "model": "minecraft:block/tripwire_ns"
-    },
-    "attached=false,east=false,north=true,south=true,west=true,disarmed=false": {
-      "model": "minecraft:block/tripwire_nse",
-      "y": 180
-    },
-    "attached=false,east=true,north=false,south=false,west=false,disarmed=false": {
-      "model": "minecraft:block/tripwire_n",
-      "y": 90
-    },
-    "attached=false,east=true,north=false,south=false,west=true,disarmed=false": {
-      "model": "minecraft:block/tripwire_ns",
-      "y": 90
-    },
-    "attached=false,east=true,north=false,south=true,west=false,disarmed=false": {
-      "model": "minecraft:block/tripwire_ne",
-      "y": 90
-    },
-    "attached=false,east=true,north=false,south=true,west=true,disarmed=false": {
-      "model": "minecraft:block/tripwire_nse",
-      "y": 90
-    },
-    "attached=false,east=true,north=true,south=false,west=false,disarmed=false": {
-      "model": "minecraft:block/tripwire_ne"
-    },
-    "attached=false,east=true,north=true,south=false,west=true,disarmed=false": {
-      "model": "minecraft:block/tripwire_nse",
-      "y": 270
-    },
-    "attached=false,east=true,north=true,south=true,west=false,disarmed=false": {
-      "model": "minecraft:block/tripwire_nse"
-    },
-    "attached=false,east=true,north=true,south=true,west=true,disarmed=false": {
-      "model": "minecraft:block/tripwire_nsew"
-    },
-    "attached=true,east=false,north=false,south=false,west=false,disarmed=false": {
-      "model": "minecraft:block/tripwire_attached_ns"
-    },
-    "attached=true,east=false,north=false,south=false,west=true,disarmed=false": {
-      "model": "minecraft:block/tripwire_attached_n",
-      "y": 270
-    },
-    "attached=true,east=false,north=false,south=true,west=false,disarmed=false": {
-      "model": "minecraft:block/tripwire_attached_n",
-      "y": 180
-    },
-    "attached=true,east=false,north=false,south=true,west=true,disarmed=false": {
-      "model": "minecraft:block/tripwire_attached_ne",
-      "y": 180
-    },
-    "attached=true,east=false,north=true,south=false,west=false,disarmed=false": {
-      "model": "minecraft:block/tripwire_attached_n"
-    },
-    "attached=true,east=false,north=true,south=false,west=true,disarmed=false": {
-      "model": "minecraft:block/tripwire_attached_ne",
-      "y": 270
-    },
-    "attached=true,east=false,north=true,south=true,west=false,disarmed=false": {
-      "model": "minecraft:block/tripwire_attached_ns"
-    },
-    "attached=true,east=false,north=true,south=true,west=true,disarmed=false": {
-      "model": "minecraft:block/tripwire_attached_nse",
-      "y": 180
-    },
-    "attached=true,east=true,north=false,south=false,west=false,disarmed=false": {
-      "model": "minecraft:block/tripwire_attached_n",
-      "y": 90
-    },
-    "attached=true,east=true,north=false,south=false,west=true,disarmed=false": {
-      "model": "minecraft:block/tripwire_attached_ns",
-      "y": 90
-    },
-    "attached=true,east=true,north=false,south=true,west=false,disarmed=false": {
-      "model": "minecraft:block/tripwire_attached_ne",
-      "y": 90
-    },
-    "attached=true,east=true,north=false,south=true,west=true,disarmed=false": {
-      "model": "minecraft:block/tripwire_attached_nse",
-      "y": 90
-    },
-    "attached=true,east=true,north=true,south=false,west=false,disarmed=false": {
-      "model": "minecraft:block/tripwire_attached_ne"
-    },
-    "attached=true,east=true,north=true,south=false,west=true,disarmed=false": {
-      "model": "minecraft:block/tripwire_attached_nse",
-      "y": 270
-    },
-    "attached=true,east=true,north=true,south=true,west=false,disarmed=false": {
-      "model": "minecraft:block/tripwire_attached_nse"
-    },
-    "attached=true,east=true,north=true,south=true,west=true,disarmed=false": {
-      "model": "minecraft:block/tripwire_attached_nsew"
-    },
-    "attached=true,disarmed=true,powered=false": [
+    "age=4": [
       {
         "model": "minecraft:block/crops/tomato_stage0_0"
       },
@@ -208,7 +282,7 @@
         "y": 270
       }
     ],
-    "attached=true,disarmed=true,powered=true": [
+    "age=5": [
       {
         "model": "minecraft:block/crops/tomato_stage1_0"
       },
@@ -300,7 +374,7 @@
         "y": 270
       }
     ],
-    "attached=false,disarmed=true,powered=false": [
+    "age=6": [
       {
         "model": "minecraft:block/crops/tomato_stage2_0"
       },
@@ -392,7 +466,7 @@
         "y": 270
       }
     ],
-    "attached=false,disarmed=true,powered=true": [
+    "age=7": [
       {
         "model": "minecraft:block/crops/tomato_stage3_0"
       },
@@ -483,6 +557,30 @@
         "model": "minecraft:block/crops/tomato_stage3_5",
         "y": 270
       }
-    ]
+    ],
+    "age=8": {
+      "model": "minecraft:block/crops/tomato_upper"
+    },
+    "age=9": {
+      "model": "minecraft:block/crops/rice_upper"
+    },
+    "age=10": {
+      "model": "minecraft:block/sugar_cane"
+    },
+    "age=11": {
+      "model": "minecraft:block/sugar_cane"
+    },
+    "age=12": {
+      "model": "minecraft:block/sugar_cane"
+    },
+    "age=13": {
+      "model": "minecraft:block/sugar_cane"
+    },
+    "age=14": {
+      "model": "minecraft:block/sugar_cane"
+    },
+    "age=15": {
+      "model": "minecraft:block/sugar_cane"
+    }
   }
 }
