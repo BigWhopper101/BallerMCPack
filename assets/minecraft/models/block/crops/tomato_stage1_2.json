@@ -1,0 +1,95 @@
+{
+  "ambientocclusion": false,
+  "textures": {
+    "particle": "minecraft:block/tomato_stage1_bottom",
+    "bottom": "minecraft:block/tomato_stage1_bottom"
+  },
+  "elements": [
+    {
+      "from": [
+        3.8,
+        -1,
+        6
+      ],
+      "to": [
+        18.2,
+        15,
+        6
+      ],
+      "rotation": {
+        "origin": [
+          11,
+          8,
+          6
+        ],
+        "axis": "y",
+        "angle": -22.5,
+        "rescale": false
+      },
+      "shade_direction_override": "up",
+      "faces": {
+        "north": {
+          "uv": [
+            16,
+            0,
+            0,
+            16
+          ],
+          "texture": "#bottom"
+        },
+        "south": {
+          "uv": [
+            16,
+            0,
+            0,
+            16
+          ],
+          "texture": "#bottom"
+        }
+      }
+    },
+    {
+      "from": [
+        11,
+        -1,
+        -1.2
+      ],
+      "to": [
+        11,
+        15,
+        13.2
+      ],
+      "rotation": {
+        "origin": [
+          11,
+          8,
+          6
+        ],
+        "axis": "y",
+        "angle": -22.5,
+        "rescale": false
+      },
+      "shade_direction_override": "up",
+      "faces": {
+        "west": {
+          "uv": [
+            16,
+            0,
+            0,
+            16
+          ],
+          "texture": "#bottom"
+        },
+        "east": {
+          "uv": [
+            16,
+            0,
+            0,
+            16
+          ],
+          "texture": "#bottom"
+        }
+      }
+    }
+  ]
+}

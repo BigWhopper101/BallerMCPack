@@ -1,20 +1,20 @@
 {
   "ambientocclusion": false,
   "textures": {
-    "particle": "minecraft:block/corn_stage3_bottom",
-    "bottom": "minecraft:block/corn_stage3_bottom",
-    "top": "minecraft:block/corn_stage3_top"
+    "particle": "minecraft:block/rice_stage2_bottom",
+    "bottom": "minecraft:block/rice_stage2_bottom",
+    "top": "minecraft:block/rice_stage2_top"
   },
   "elements": [
     {
       "from": [
         0.8,
-        0,
+        -2,
         8
       ],
       "to": [
         15.2,
-        16,
+        14,
         8
       ],
       "rotation": {
@@ -24,8 +24,8 @@
           8
         ],
         "axis": "y",
-        "angle": 45,
-        "rescale": true
+        "angle": 22.5,
+        "rescale": false
       },
       "shade_direction_override": "up",
       "faces": {
@@ -52,12 +52,12 @@
     {
       "from": [
         8,
-        0,
+        -2,
         0.8
       ],
       "to": [
         8,
-        16,
+        14,
         15.2
       ],
       "rotation": {
@@ -67,8 +67,8 @@
           8
         ],
         "axis": "y",
-        "angle": 45,
-        "rescale": true
+        "angle": 22.5,
+        "rescale": false
       },
       "shade_direction_override": "up",
       "faces": {
@@ -95,12 +95,12 @@
     {
       "from": [
         0.8,
-        16,
+        14,
         8
       ],
       "to": [
         15.2,
-        32,
+        30,
         8
       ],
       "rotation": {
@@ -110,8 +110,8 @@
           8
         ],
         "axis": "y",
-        "angle": 45,
-        "rescale": true
+        "angle": 22.5,
+        "rescale": false
       },
       "shade_direction_override": "up",
       "faces": {
@@ -138,12 +138,12 @@
     {
       "from": [
         8,
-        16,
+        14,
         0.8
       ],
       "to": [
         8,
-        32,
+        30,
         15.2
       ],
       "rotation": {
@@ -153,8 +153,8 @@
           8
         ],
         "axis": "y",
-        "angle": 45,
-        "rescale": true
+        "angle": 22.5,
+        "rescale": false
       },
       "shade_direction_override": "up",
       "faces": {

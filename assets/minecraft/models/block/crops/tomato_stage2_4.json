@@ -1,0 +1,182 @@
+{
+  "ambientocclusion": false,
+  "textures": {
+    "particle": "minecraft:block/tomato_stage2_bottom",
+    "bottom": "minecraft:block/tomato_stage2_bottom",
+    "top": "minecraft:block/tomato_stage2_top"
+  },
+  "elements": [
+    {
+      "from": [
+        2.3,
+        -1,
+        11
+      ],
+      "to": [
+        16.7,
+        15,
+        11
+      ],
+      "rotation": {
+        "origin": [
+          9.5,
+          8,
+          11
+        ],
+        "axis": "y",
+        "angle": 22.5,
+        "rescale": false
+      },
+      "shade_direction_override": "up",
+      "faces": {
+        "north": {
+          "uv": [
+            16,
+            0,
+            0,
+            16
+          ],
+          "texture": "#bottom"
+        },
+        "south": {
+          "uv": [
+            16,
+            0,
+            0,
+            16
+          ],
+          "texture": "#bottom"
+        }
+      }
+    },
+    {
+      "from": [
+        9.5,
+        -1,
+        3.8
+      ],
+      "to": [
+        9.5,
+        15,
+        18.2
+      ],
+      "rotation": {
+        "origin": [
+          9.5,
+          8,
+          11
+        ],
+        "axis": "y",
+        "angle": 22.5,
+        "rescale": false
+      },
+      "shade_direction_override": "up",
+      "faces": {
+        "west": {
+          "uv": [
+            16,
+            0,
+            0,
+            16
+          ],
+          "texture": "#bottom"
+        },
+        "east": {
+          "uv": [
+            16,
+            0,
+            0,
+            16
+          ],
+          "texture": "#bottom"
+        }
+      }
+    },
+    {
+      "from": [
+        2.3,
+        15,
+        11
+      ],
+      "to": [
+        16.7,
+        31,
+        11
+      ],
+      "rotation": {
+        "origin": [
+          9.5,
+          8,
+          11
+        ],
+        "axis": "y",
+        "angle": 22.5,
+        "rescale": false
+      },
+      "shade_direction_override": "up",
+      "faces": {
+        "north": {
+          "uv": [
+            16,
+            0,
+            0,
+            16
+          ],
+          "texture": "#top"
+        },
+        "south": {
+          "uv": [
+            16,
+            0,
+            0,
+            16
+          ],
+          "texture": "#top"
+        }
+      }
+    },
+    {
+      "from": [
+        9.5,
+        15,
+        3.8
+      ],
+      "to": [
+        9.5,
+        31,
+        18.2
+      ],
+      "rotation": {
+        "origin": [
+          9.5,
+          8,
+          11
+        ],
+        "axis": "y",
+        "angle": 22.5,
+        "rescale": false
+      },
+      "shade_direction_override": "up",
+      "faces": {
+        "west": {
+          "uv": [
+            16,
+            0,
+            0,
+            16
+          ],
+          "texture": "#top"
+        },
+        "east": {
+          "uv": [
+            16,
+            0,
+            0,
+            16
+          ],
+          "texture": "#top"
+        }
+      }
+    }
+  ]
+}

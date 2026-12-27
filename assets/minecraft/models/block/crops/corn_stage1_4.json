@@ -1,19 +1,19 @@
 {
   "ambientocclusion": false,
   "textures": {
-    "particle": "minecraft:block/corn_stage0_bottom",
-    "bottom": "minecraft:block/corn_stage0_bottom"
+    "particle": "minecraft:block/corn_stage1_bottom",
+    "bottom": "minecraft:block/corn_stage1_bottom"
   },
   "elements": [
     {
       "from": [
         0.8,
-        0,
+        -1,
         8
       ],
       "to": [
         15.2,
-        16,
+        15,
         8
       ],
       "rotation": {
@@ -23,25 +23,25 @@
           8
         ],
         "axis": "y",
-        "angle": 45,
-        "rescale": true
+        "angle": 22.5,
+        "rescale": false
       },
       "shade_direction_override": "up",
       "faces": {
         "north": {
           "uv": [
-            0,
-            0,
             16,
+            0,
+            0,
             16
           ],
           "texture": "#bottom"
         },
         "south": {
           "uv": [
-            0,
-            0,
             16,
+            0,
+            0,
             16
           ],
           "texture": "#bottom"
@@ -51,12 +51,12 @@
     {
       "from": [
         8,
-        0,
+        -1,
         0.8
       ],
       "to": [
         8,
-        16,
+        15,
         15.2
       ],
       "rotation": {
@@ -66,25 +66,25 @@
           8
         ],
         "axis": "y",
-        "angle": 45,
-        "rescale": true
+        "angle": 22.5,
+        "rescale": false
       },
       "shade_direction_override": "up",
       "faces": {
         "west": {
           "uv": [
-            0,
-            0,
             16,
+            0,
+            0,
             16
           ],
           "texture": "#bottom"
         },
         "east": {
           "uv": [
-            0,
-            0,
             16,
+            0,
+            0,
             16
           ],
           "texture": "#bottom"
