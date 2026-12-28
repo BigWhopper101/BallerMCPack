@@ -1,18 +1,10 @@
 {
  "targets": {
-  "hdr": {},
-  "near": {
-   "width": 240,
-   "height": 135
-  },
-  "wide": {
-   "width": 80,
-   "height": 45
-  },
   "air": {
    "width": 480,
    "height": 270
-  }
+  },
+  "hdr": {}
  },
  "passes": [
   {
@@ -41,8 +33,7 @@
     },
     {
      "sampler_name": "In",
-     "target": "minecraft:main",
-     "bilinear": true
+     "target": "minecraft:main"
     },
     {
      "sampler_name": "Depth",
@@ -58,75 +49,15 @@
    "output": "hdr"
   },
   {
-   "vertex_shader": "event_test:post/rig",
-   "fragment_shader": "event_test:post/glow_down",
+   "vertex_shader": "minecraft:core/screenquad",
+   "fragment_shader": "event_test:post/copy_raw",
    "inputs": [
     {
-     "sampler_name": "Rig",
+     "sampler_name": "In",
      "target": "hdr"
-    },
-    {
-     "sampler_name": "Hdr",
-     "target": "hdr",
-     "bilinear": true
     }
    ],
-   "output": "near"
-  },
-  {
-   "vertex_shader": "event_test:post/rig",
-   "fragment_shader": "event_test:post/glow_wide",
-   "inputs": [
-    {
-     "sampler_name": "Rig",
-     "target": "hdr"
-    },
-    {
-     "sampler_name": "Hdr",
-     "target": "near",
-     "bilinear": true
-    }
-   ],
-   "output": "wide"
-  },
-  {
-   "vertex_shader": "event_test:post/rig",
-   "fragment_shader": "event_test:post/finish_end",
-   "inputs": [
-    {
-     "sampler_name": "Rig",
-     "target": "hdr"
-    },
-    {
-     "sampler_name": "Hdr",
-     "target": "hdr"
-    },
-    {
-     "sampler_name": "Near",
-     "target": "near",
-     "bilinear": true
-    },
-    {
-     "sampler_name": "Wide",
-     "target": "wide",
-     "bilinear": true
-    }
-   ],
-   "output": "minecraft:main",
-   "uniforms": {
-    "Finish": [
-     {
-      "name": "Bloom",
-      "type": "vec4",
-      "value": [
-       0.3,
-       0.22,
-       0.02,
-       0.0
-      ]
-     }
-    ]
-   }
+   "output": "minecraft:main"
   }
  ]
 }
