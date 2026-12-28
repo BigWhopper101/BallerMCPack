@@ -1,0 +1,132 @@
+{
+ "targets": {
+  "hdr": {},
+  "near": {
+   "width": 240,
+   "height": 135
+  },
+  "wide": {
+   "width": 80,
+   "height": 45
+  },
+  "air": {
+   "width": 480,
+   "height": 270
+  }
+ },
+ "passes": [
+  {
+   "vertex_shader": "event_test:post/rig",
+   "fragment_shader": "event_test:post/drop_air",
+   "inputs": [
+    {
+     "sampler_name": "Rig",
+     "target": "minecraft:main"
+    },
+    {
+     "sampler_name": "Depth",
+     "target": "minecraft:main",
+     "use_depth_buffer": true
+    }
+   ],
+   "output": "air"
+  },
+  {
+   "vertex_shader": "event_test:post/rig",
+   "fragment_shader": "event_test:post/drop",
+   "inputs": [
+    {
+     "sampler_name": "Rig",
+     "target": "minecraft:main"
+    },
+    {
+     "sampler_name": "In",
+     "target": "minecraft:main",
+     "bilinear": true
+    },
+    {
+     "sampler_name": "Depth",
+     "target": "minecraft:main",
+     "use_depth_buffer": true
+    },
+    {
+     "sampler_name": "Air",
+     "target": "air",
+     "bilinear": true
+    }
+   ],
+   "output": "hdr"
+  },
+  {
+   "vertex_shader": "event_test:post/rig",
+   "fragment_shader": "event_test:post/glow_down",
+   "inputs": [
+    {
+     "sampler_name": "Rig",
+     "target": "hdr"
+    },
+    {
+     "sampler_name": "Hdr",
+     "target": "hdr",
+     "bilinear": true
+    }
+   ],
+   "output": "near"
+  },
+  {
+   "vertex_shader": "event_test:post/rig",
+   "fragment_shader": "event_test:post/glow_wide",
+   "inputs": [
+    {
+     "sampler_name": "Rig",
+     "target": "hdr"
+    },
+    {
+     "sampler_name": "Hdr",
+     "target": "near",
+     "bilinear": true
+    }
+   ],
+   "output": "wide"
+  },
+  {
+   "vertex_shader": "event_test:post/rig",
+   "fragment_shader": "event_test:post/finish_end",
+   "inputs": [
+    {
+     "sampler_name": "Rig",
+     "target": "hdr"
+    },
+    {
+     "sampler_name": "Hdr",
+     "target": "hdr"
+    },
+    {
+     "sampler_name": "Near",
+     "target": "near",
+     "bilinear": true
+    },
+    {
+     "sampler_name": "Wide",
+     "target": "wide",
+     "bilinear": true
+    }
+   ],
+   "output": "minecraft:main",
+   "uniforms": {
+    "Finish": [
+     {
+      "name": "Bloom",
+      "type": "vec4",
+      "value": [
+       0.3,
+       0.22,
+       0.02,
+       0.0
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}
