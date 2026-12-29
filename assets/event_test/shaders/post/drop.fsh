@@ -10,10 +10,18 @@ void main() {
     ivec2 px = ivec2(gl_FragCoord.xy);
     px.y = px.y == 0 && px.x < 64 ? 1 : px.y;                   // the rig row is not for the eyes
     float t = hit();
-    // the floor the camera stands on is hit once; the edges stay under the bars
-    float knock = t > 0.0 && t < 9.0 ? 0.017 * exp(-t / 2.6) * sin(t * 2.3) : 0.0;
-    px.y = clamp(px.y + int(knock * OutSize.y), 1, int(OutSize.y) - 1);
-    vec3 c = texelFetch(InSampler, px, 0).rgb;
+    vec3 c, off = cam.w < 0.5 || t < -LEAD || t > END ? vec3(0.0) : shake(t);
+    if (off.z > 0.0) {
+        vec2 q = (gl_FragCoord.xy - 0.5 * OutSize) * (1.0 - 2.0 * off.z) + 0.5 * OutSize + off.xy * OutSize.y - 0.5;
+        q = clamp(q, vec2(0.0, 1.0), OutSize - 1.001);
+        ivec2 i = ivec2(q), hi = ivec2(OutSize) - 1;
+        vec2 f = q - vec2(i);
+        c = mix(mix(texelFetch(InSampler, i, 0).rgb, texelFetch(InSampler, min(i + ivec2(1, 0), hi), 0).rgb, f.x),
+                mix(texelFetch(InSampler, min(i + ivec2(0, 1), hi), 0).rgb, texelFetch(InSampler, min(i + 1, hi), 0).rgb, f.x), f.y);
+        px = ivec2(q + 0.5);
+    } else {
+        c = texelFetch(InSampler, px, 0).rgb;
+    }
     if (cam.w < 0.5 || t < -LEAD - 20.0 || t > END + 40.0) {
         fragColor = vec4(c, 1.0);
         return;

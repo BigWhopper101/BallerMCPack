@@ -3,10 +3,10 @@
 // DROP: 2:08, the crystal breaks out of its clamps. One cue: 0 = the tick they
 // let go. Everything else is counted from there (drop_data.glsl).
 //
-// Only the dust of the concrete, lit by the hall's own lamps: a puff where an
-// arm breaks, then the cloud out of the pit, which rolls over the edge and
-// along the floor and sinks. And one knock on the camera, up and down, when they
-// go. No flash, no wave, no colour.
+// The dust of the concrete, lit by the hall's own lamps: a puff where a clamp
+// breaks, then the cloud out of the pit, which rolls over the edge and along the
+// floor and sinks. And the shake: it grows with the riser, jolts when something
+// breaks and is over soon after the drop. No flash, no wave, no colour.
 #include <event_test:drop_data.glsl>
 
 const float COLLAR = 2.6, FOOT = -14.0;         // the clamps, blocks from the middle
@@ -14,6 +14,21 @@ const float RIM = 14.0;                         // the hall's floor: the hall ab
 const vec3 DUSTY = vec3(0.56, 0.52, 0.45);      // white concrete in the hall's light
 
 float hit() { return cue(0).x; }
+
+// how far the picture is off, in parts of its height; z = how far it can be, so
+// that much is cut off all round and no edge comes in
+vec3 shake(float t) {
+    float a = t < 0.0 ? SHAKE * pow(clamp((t - RISER) / -RISER, 0.0, 1.0), 1.35) : SHAKE * exp(-t / 5.0);
+    for (int i = 0; i < JOLTN; i++) {
+        float s = t - JOLTS[i].x;
+        a += s < 0.0 ? 0.0 : JOLTS[i].y * exp(-s / JOLTS[i].z);
+    }
+    a *= smoothstep(-LEAD, -LEAD + 1.0, t) * step(0.0004, a);
+    // two speeds, about 5 and 11 swings a second: a floor that trembles, not a hand
+    vec2 n = vec2(noise(vec3(t * 0.50, 3.1, 7.7)), noise(vec3(t * 0.55, 21.3, 1.9))) * 2.0 - 1.0;
+    n += 0.6 * (vec2(noise(vec3(t * 1.10, 9.4, 2.2)), noise(vec3(t * 1.15, 5.8, 14.1))) * 2.0 - 1.0);
+    return vec3(n * vec2(0.7, 1.0) * a, a * 1.6);
+}
 
 // dust knocked off at one place: opens fast, hangs, sinks
 float puff(vec3 P, vec3 at, float s, float n) {
@@ -29,12 +44,12 @@ float puff(vec3 P, vec3 at, float s, float n) {
 float density(vec3 P, float t, int oct) {
     float r = length(P.xz);
     if (t < 0.0) {
-        if (t < FIRST || P.y > FOOT + 8.0) {
+        if (t < FIRST || P.y > COLLAR + 7.0) {
             return 0.0;
         }
         float n = fbm(P * 0.75 + vec3(0.0, t * 0.02, 0.0), oct);
-        return smoothstep(0.38, 0.62, n) * (0.24 * puff(P, vec3(0.0, FOOT, 3.6), t - FIRST, n)
-                                          + 0.24 * puff(P, vec3(-3.8, FOOT, 0.0), t - SECOND, n));
+        return smoothstep(0.38, 0.62, n) * (0.24 * puff(P, vec3(0.0, FOOT, 4.4), t - FIRST, n)
+                                          + 0.24 * puff(P, vec3(4.2, COLLAR - 1.5, 4.2), t - SECOND, n));
     }
     // the cloud: dragged round by the crystal, carried up, slowing down
     float a = 0.35 * (1.0 - exp(-t / 30.0)) + 0.004 * t, rise = 6.0 * (1.0 - exp(-t / 12.0)) + 0.02 * t;
