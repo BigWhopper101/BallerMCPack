@@ -5,29 +5,73 @@
 //
 // The dust of the concrete, lit by the hall's own lamps: a puff where a clamp
 // breaks, then the cloud out of the pit, which rolls over the edge and along the
-// floor and sinks. And the shake: it grows with the riser, jolts when something
-// breaks and is over soon after the drop. No flash, no wave, no colour.
+// floor and sinks. And the energy: it runs outwards and lights single blocks, each
+// as a whole and on its own tick. Everybody sees the scene at one picture angle.
+// No shake (owner, 2026-12-30), no flash over the picture.
 #include <event_test:drop_data.glsl>
 
 const float COLLAR = 2.6, FOOT = -14.0;         // the clamps, blocks from the middle
 const float RIM = 14.0;                         // the hall's floor: the hall above, the shaft below
 const vec3 DUSTY = vec3(0.56, 0.52, 0.45);      // white concrete in the hall's light
 
-float hit() { return cue(0).x; }
+// the intro has the same cue with another value, and this effect is loaded behind it
+float hit() { return cue(0).y == 208.0 ? cue(0).x : NEVER; }
 
-// how far the picture is off, in parts of its height; z = how far it can be, so
-// that much is cut off all round and no edge comes in
-vec3 shake(float t) {
-    float a = t < 0.0 ? SHAKE * pow(clamp((t - RISER) / -RISER, 0.0, 1.0), 1.35) : SHAKE * exp(-t / 5.0);
-    for (int i = 0; i < JOLTN; i++) {
-        float s = t - JOLTS[i].x;
-        a += s < 0.0 ? 0.0 : JOLTS[i].y * exp(-s / JOLTS[i].z);
+// how much of the picture is left when it is cut to FOV: 1 = all of it
+float narrow() {
+    float have = length(cross(rayDir(vec2(0.5)), rayDir(vec2(0.5, 1.0)))) / max(dot(rayDir(vec2(0.5)), rayDir(vec2(0.5, 1.0))), 0.05);
+    return min(1.0, tan(radians(FOV * 0.5)) / have);
+}
+
+// x = how lit the block at P is, y = how fresh that is. n = the face one sees.
+vec2 lit(vec3 P, vec3 n, float t) {
+    vec3 c = floor(P - n * 0.02), m = c + 0.5, h = hash3(c + 71.0);
+    vec2 best = vec2(0.0);
+    for (int i = 0; i < WAVEN; i++) {
+        float s = t - WAVE_AT[i].w, far = WAVE_BY[i].x, life = WAVE_BY[i].y;
+        if (s < 0.0 || s > life * 1.6) {
+            continue;
+        }
+        float d = length(m - WAVE_AT[i].xyz) / far;
+        // near it nearly every block, further out fewer and fewer
+        if (d >= 1.0 || h.y > 1.10 - 0.95 * d * d) {
+            continue;
+        }
+        // fast at first, then it runs dry
+        float due = -far * 0.62 * log(1.0 - 0.94 * d) + h.x * 2.0 - 0.5, age = s - due;
+        if (age < 0.0) {
+            continue;
+        }
+        float k = 1.0 - smoothstep(0.15, 1.0, age / (life * (0.35 + 0.65 * h.z) * (1.0 - 0.45 * d)));
+        best = max(best, vec2(k, exp(-age / 1.8)));
     }
-    a *= smoothstep(-LEAD, -LEAD + 1.0, t) * step(0.0004, a);
-    // two speeds, about 5 and 11 swings a second: a floor that trembles, not a hand
-    vec2 n = vec2(noise(vec3(t * 0.50, 3.1, 7.7)), noise(vec3(t * 0.55, 21.3, 1.9))) * 2.0 - 1.0;
-    n += 0.6 * (vec2(noise(vec3(t * 1.10, 9.4, 2.2)), noise(vec3(t * 1.15, 5.8, 14.1))) * 2.0 - 1.0);
-    return vec3(n * vec2(0.7, 1.0) * a, a * 1.6);
+    return best;
+}
+
+// the riser: the crystal (and what touches it) fills up from the foot to the tip, block
+// by block, and gets brighter until it lets go
+vec2 charge(vec3 P, vec3 n, float t) {
+    vec3 c = floor(P - n * 0.02), m = c + 0.5, h = hash3(c + 13.0);
+    float r = length(m.xz), p = clamp((t - RISER) / -RISER, 0.0, 1.0);
+    if (r > 7.9 || abs(m.y) > 22.0) {
+        return vec2(0.0);
+    }
+    float at = 0.60 * (m.y + 21.0) / 42.0 + 0.32 * h.x + 0.25 * smoothstep(5.0, 8.0, r);
+    float age = (pow(p, 1.1) * 1.05 - at) * 55.0;
+    if (age < 0.0) {
+        return vec2(0.0);
+    }
+    // each block swells and sinks by itself, all of them closer to full at the end
+    float swell = 0.5 + 0.5 * sin(t * (0.25 + 0.5 * p) + h.z * 6.2832);
+    return vec2(0.45 + 0.55 * p, max(exp(-age / 2.0), pow(p, 2.5) * mix(0.35 + 0.65 * swell, 1.0, p * p * p)));
+}
+
+// a block's own picture, in the energy's colours
+vec3 energy(vec3 c, vec2 k) {
+    // purple concrete to magenta glass, as the crystal is; white only on the tick it lights
+    float l = luma(c), v = clamp(l * 1.25, 0.0, 1.0);
+    vec3 hue = mix(vec3(0.25, 0.06, 0.40), vec3(0.74, 0.27, 0.92), v);
+    return mix(c, hue * (0.80 + 0.6 * v), 0.90 * k.x) + vec3(0.72, 0.42, 0.78) * k.x * k.y * (0.25 + 0.9 * l);
 }
 
 // dust knocked off at one place: opens fast, hangs, sinks
@@ -64,13 +108,13 @@ float density(vec3 P, float t, int oct) {
     float top = 2.0 + 21.0 * (1.0 - exp(-t / 10.0)) - 0.10 * max(t - 34.0, 0.0);
     float wide = P.y < RIM ? 10.4 : 9.2 + (P.y - RIM) * 0.45;
     d = smoothstep(top, top - 7.0, P.y - ragged) * smoothstep(wide, wide - 2.5, r - ragged * 0.35 * step(RIM, P.y)) * out1
-      * (0.10 * smoothstep(0.0, 6.0, t) + 0.34 * smoothstep(6.0, 10.0, t) * exp(-max(t - 16.0, 0.0) / 17.0) + 0.030 * exp(-t / 70.0));
+      * (0.06 * smoothstep(0.0, 6.0, t) + 0.085 * smoothstep(8.0, 16.0, t) * exp(-max(t - 18.0, 0.0) / 10.0) + 0.012 * exp(-t / 50.0));
     // over the edge and along the floor
     float high = 1.2 + 2.6 * exp(-t / 45.0);
     if (P.y > RIM - 0.2 && P.y < RIM + high + 4.0) {
         float edge = 10.5 + open;
         d += smoothstep(high, 0.0, P.y - RIM - ragged * 0.35) * smoothstep(edge, edge - 4.0, r - ragged * 0.4) * smoothstep(8.5, 10.5, r)
-           * smoothstep(9.0, 16.0, t) * 0.42 * exp(-max(t - 24.0, 0.0) / 62.0);
+           * smoothstep(14.0, 24.0, t) * 0.20 * exp(-max(t - 26.0, 0.0) / 30.0);
     }
     return d * smoothstep(0.38, 0.60, n);           // lumps with gaps between them, not fog
 }
