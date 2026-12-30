@@ -5,23 +5,8 @@
 uniform sampler2D InSampler;
 uniform sampler2D DepthSampler;
 uniform sampler2D AirSampler;
-// The picture with the energy and the dust in it, and black while the cameras
-// change hands.
-vec3 smoothly(vec2 q) {                 // Catmull-Rom: enlarged without going soft
-    q -= 0.5;
-    vec2 i = floor(q), f = q - i;
-    vec2 w0 = f * (-0.5 + f * (1.0 - 0.5 * f)), w1 = 1.0 + f * f * (-2.5 + 1.5 * f);
-    vec2 w2 = f * (0.5 + f * (2.0 - 1.5 * f)), w3 = f * f * (-0.5 + 0.5 * f);
-    vec4 wx = vec4(w0.x, w1.x, w2.x, w3.x), wy = vec4(w0.y, w1.y, w2.y, w3.y);
-    ivec2 hi = ivec2(OutSize) - 1;
-    vec3 sum = vec3(0.0);
-    for (int y = 0; y < 4; y++) {
-        for (int x = 0; x < 4; x++) {
-            sum += texelFetch(InSampler, clamp(ivec2(i) + ivec2(x - 1, y - 1), ivec2(0, 1), hi), 0).rgb * wx[x] * wy[y];
-        }
-    }
-    return clamp(sum, 0.0, 1.0);
-}
+// The picture with the lamps going out, the crystal's light, the energy and the dust
+// in it, and black while the cameras change hands.
 // the face under a pixel, from the nearer neighbour on each side
 vec3 facing(vec2 at, vec3 rel) {
     vec2 o = 1.0 / vec2(textureSize(DepthSampler, 0));
@@ -36,15 +21,8 @@ void main() {
     ivec2 px = ivec2(gl_FragCoord.xy);
     px.y = px.y == 0 && px.x < 64 ? 1 : px.y;                   // the rig row is not for the eyes
     float t = hit();
-    vec3 c;
     vec2 at = (vec2(px) + 0.5) / OutSize;
-    float part = cam.w < 0.5 || t < -LEAD - 1.0 || t > END ? 1.0 : narrow();
-    if (part < 0.995) {
-        at = 0.5 + (at - 0.5) * part;
-        c = smoothly(at * OutSize);
-    } else {
-        c = texelFetch(InSampler, px, 0).rgb;
-    }
+    vec3 c = texelFetch(InSampler, px, 0).rgb;
     if (cam.w < 0.5 || t < -LEAD - 20.0 || t > END + 40.0) {
         fragColor = vec4(c, 1.0);
         return;
@@ -52,10 +30,10 @@ void main() {
     // the dust is small: take it from the neighbours that are as far away as this
     // pixel, or there is a dark rim round everything that stands before it
     vec2 o = 1.0 / vec2(textureSize(AirSampler, 0));
-    at = (floor(at * OutSize) + 0.5) / OutSize;                 // whole pixels, or the faces come out crooked
     vec3 rel = surface(DepthSampler, at), P = rel + cam.xyz;
-    if (t > WAVE_AT[0].w && t < END && length(P) < 40.0) {
-        vec3 n = facing(at, rel);
+    float dark = lamps(t);
+    if (t > DIM[0].x && t < END && length(P) < 75.0) {
+        vec3 n = facing(at, rel), was = c;
         bool block = upright(n);
         if (!block) {               // the last pixel before an edge: ask the ones beside it
             for (int i = 0; i < 4 && !block; i++) {
@@ -67,15 +45,20 @@ void main() {
                 }
             }
         }
-        // blocks lie along the axes; what flies and turns does not
-        if (block) {
-            n = round(n);
-            vec2 k = t < 0.0 ? max(lit(P, n, t), charge(P, n, t)) : length(P.xz) + 2.5 * smoothstep(8.0, 21.0, abs(P.y)) < 7.9 ? vec2(0.0) : lit(P, n, t);
-            c = energy(c, k);
+        float own = mana(was), stone = inCrystal(P) * own;
+        c = was * mix(dark, 1.0, own);
+        c += was * vec3(0.66, 0.26, 0.98) * shine(P, n) * power(t) * (1.0 - dark) * (1.0 - own);
+        if (own > 0.0 && !block && stone < 0.5) {               // loose dust takes the room's light, and there is none
+            c = mix(c, vec3(0.92, 0.46, 1.10) * pow(luma(was), 0.62) * 1.25, own * clamp(1.35 * (1.0 - dark), 0.0, 0.85));
         }
-        if (t >= 0.0 && inCrystal(P) > 0.5) {                   // it lets all of it go
+        if (t < 0.0) {
+            c = energy(c, charge(P, block ? round(n) : n, t) * stone);
+        } else if (stone > 0.5) {                               // it lets all of it go
             c = energy(c, vec2(exp(-t / 14.0), 2.0 * exp(-t / 4.5)));
-        } else if (t >= 0.0 && !block && length(P) < 18.0) {    // the pieces were full of it too, and cool down
+        } else if (block) {         // blocks lie along the axes; what flies and turns does not
+            vec2 k = lit(P, round(n), t);
+            c = mix(c, energy(was, k), smoothstep(0.0, 0.25, k.x));
+        } else if (length(P) < 18.0 && own < 0.5) {             // the pieces were full of it too, and cool down
             c = energy(c, vec2(exp(-t / 7.0), exp(-t / 3.5)));
         }
     }
@@ -90,7 +73,11 @@ void main() {
     a /= sum;
     a *= a;
     float run = 1.0 - smoothstep(END, END + 1.0, t);            // it ends with the last shot
-    c = mix(c, c * a.b + DUSTY * a.r, run);
+    vec3 lamp = DUSTY * dark + vec3(0.30, 0.12, 0.45) * (1.0 - dark);
+    c = mix(c, c * a.b + lamp * a.r, run);
+    if (t > DIM[0].x) {
+        c += vec3(0.50, 0.16, 0.74) * 0.20 * haze(cam.xyz, normalize(rel), min(length(rel), 60.0)) * power(t) * (1.0 - dark) * run;
+    }
     c += (dither(gl_FragCoord.xy) - 0.5) / 255.0;
     // closes in three ticks, opens on the hit; at the end the other way round
     float open = t < 0.0 ? smoothstep(0.0, 3.0, -LEAD - 6.0 - t) + smoothstep(-LEAD - 0.5, -LEAD + 1.0, t)

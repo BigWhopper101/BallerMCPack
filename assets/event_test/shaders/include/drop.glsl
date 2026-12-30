@@ -5,9 +5,10 @@
 //
 // The dust of the concrete, lit by the hall's own lamps: a puff where a clamp
 // breaks, then the cloud out of the pit, which rolls over the edge and along the
-// floor and sinks. And the energy: it runs outwards and lights single blocks, each
-// as a whole and on its own tick. Everybody sees the scene at one picture angle.
-// No shake (owner, 2026-12-30), no flash over the picture.
+// floor and sinks. The lights of the room, which give out before the drop, so that the
+// crystal is what lights it. And the energy, on the drop only: it runs outwards through
+// the whole room and lights single blocks, each as a whole and on its own tick.
+// No shake in here (cinebars does that) and no cut of the picture (owner, 2026-12-30).
 #include <event_test:drop_data.glsl>
 
 const float COLLAR = 2.6, FOOT = -14.0;         // the clamps, blocks from the middle
@@ -17,10 +18,36 @@ const vec3 DUSTY = vec3(0.56, 0.52, 0.45);      // white concrete in the hall's 
 // the intro has the same cue with another value, and this effect is loaded behind it
 float hit() { return cue(0).y == 208.0 ? cue(0).x : NEVER; }
 
-// how much of the picture is left when it is cut to FOV: 1 = all of it
-float narrow() {
-    float have = length(cross(rayDir(vec2(0.5)), rayDir(vec2(0.5, 1.0)))) / max(dot(rayDir(vec2(0.5)), rayDir(vec2(0.5, 1.0))), 0.05);
-    return min(1.0, tan(radians(FOV * 0.5)) / have);
+// the lamps: how much light is left
+float lamps(float t) {
+    float a = 1.0;
+    for (int i = 0; i < DIM.length(); i++) {
+        a = mix(a, DIM[i].y, smoothstep(0.0, 7.0, t - DIM[i].x));
+    }
+    return mix(a, 1.0, smoothstep(BACK.x, BACK.y, t));
+}
+// purple or red, so mana: that gives light, the lamps do nothing to it. By its hue, not
+// by how bright it is: dust in a dark corner is dark too
+float mana(vec3 c) {
+    float top = max(c.r, max(c.g, c.b)) + 0.01;
+    return smoothstep(0.02, 0.05, top) * max(smoothstep(0.08, 0.20, (min(c.r, c.b) - c.g) / top), smoothstep(0.40, 0.60, (c.r - max(c.g, c.b)) / top));
+}
+// the crystal as a lamp: what it gives, and how much of that lands on P
+float power(float t) {
+    float p = clamp((t - RISER) / -RISER, 0.0, 1.0);
+    return t < 0.0 ? 0.55 + 1.15 * p * p : 1.0 + 1.6 * exp(-t / 9.0);
+}
+float shine(vec3 P, vec3 n) {
+    vec3 v = vec3(P.x, P.y - clamp(P.y, -19.0, 17.0), P.z);
+    float r = max(length(v), 0.01), d = max(r - 6.0, 0.0) / 6.5;
+    return (0.30 + 0.70 * max(dot(n, -v / r), 0.0)) / (1.0 + d * d);
+}
+// its light in the air, along a ray that ends after far
+float haze(vec3 o, vec3 rd, float far) {
+    float s = clamp(-dot(o.xz, rd.xz) / max(dot(rd.xz, rd.xz), 1e-3), 0.0, far);
+    vec3 q = o + rd * s;
+    q.y -= clamp(q.y, -19.0, 17.0);
+    return exp(-max(length(q) - 5.0, 0.0) / 4.0);
 }
 
 // x = how lit the block at P is, y = how fresh that is. n = the face one sees.
@@ -33,8 +60,8 @@ vec2 lit(vec3 P, vec3 n, float t) {
             continue;
         }
         float d = length(m - WAVE_AT[i].xyz) / far;
-        // near it nearly every block, further out fewer and fewer
-        if (d >= 1.0 || h.y > 1.10 - 0.95 * d * d) {
+        // near it every block, further out some are left out
+        if (d >= 1.0 || h.y > 1.12 - 0.50 * d * d) {
             continue;
         }
         // fast at first, then it runs dry
