@@ -49,7 +49,10 @@ void main() {
         c = was * mix(dark, 1.0, own);
         c += was * vec3(0.66, 0.26, 0.98) * shine(P, n) * power(t) * (1.0 - dark) * (1.0 - own);
         if (own > 0.0 && !block && stone < 0.5) {               // loose dust takes the room's light, and there is none
-            c = mix(c, vec3(0.92, 0.46, 1.10) * pow(luma(was), 0.62) * 1.25, own * clamp(1.35 * (1.0 - dark), 0.0, 0.85));
+            // the bright grains nearly white, or a beam sinks into the purple behind it
+            float l = pow(luma(was), 0.62);
+            c = mix(c, mix(vec3(0.92, 0.46, 1.10), vec3(1.20, 0.92, 1.25), smoothstep(0.42, 0.72, l)) * l * 1.45,
+                    own * max(clamp(1.35 * (1.0 - dark), 0.0, 0.90), 0.55 * step(0.0, t)));
         }
         if (t < 0.0) {
             c = energy(c, charge(P, block ? round(n) : n, t) * stone);
